@@ -124,11 +124,13 @@ export class MaterialLibrary {
 
   setDidactic(on) { this.didactic = on; this.all().forEach(m => this._apply(m)); }
 
-  setHighlight(compSet) {
+  // compSet: peças destacadas em verde; colorMap (opcional): Map(peça -> cor) para a vista de risco
+  setHighlight(compSet, colorMap = null) {
     this.all().forEach(m => {
-      const on = compSet && compSet.has(m.userData.comp);
-      m.emissive.copy(on ? HL : BLACK);
-      m.emissiveIntensity = on ? 0.2 : 0;
+      const c = m.userData.comp;
+      if (compSet && compSet.has(c)) { m.emissive.copy(HL); m.emissiveIntensity = 0.2; }
+      else if (colorMap && colorMap.has(c)) { m.emissive.copy(colorMap.get(c)); m.emissiveIntensity = 0.9; }
+      else { m.emissive.copy(BLACK); m.emissiveIntensity = 0; }
     });
   }
 

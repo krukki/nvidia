@@ -219,6 +219,8 @@ export function buildBoard(cfg, lib) {
     '12vhpwr': { w: 1.9, rows: 2, cols: 6, small: true, sense: true }, '12v2x6': { w: 1.9, rows: 2, cols: 6, small: true, sense: true },
   };
   const powerXs = [];
+  const powerPts = [];   // pontos de entrada de energia (para a animação de fluxo)
+  const hpCurves = [];   // curvas dos heatpipes (para a animação de fluxo)
   {
     const pos = cfg.powerPos || 'top';
     let x = pos === 'end' ? cool.len - 1.6 : pos === 'top-center' ? Math.min(notchX - 1.4, pS + pL * 0.72) : notchX - 1.3;
@@ -252,6 +254,7 @@ export function buildBoard(cfg, lib) {
         }
       }
       g.position.z = 0; add('power-connector', g);
+      powerPts.push(new THREE.Vector3(cx, top - 0.5, ZF + 0.35));
       if (pos !== 'end') layout.push({ x: cx - s.w / 2 - pS, y: H - 1.0, w: s.w, h: 0.95, label: 'J' + (powerXs.length) });
       x -= s.w + 0.35;
     }
@@ -636,7 +639,7 @@ export function buildBoard(cfg, lib) {
         new THREE.Vector3(xEnd - dir * 2, yEnd, zMid),
         new THREE.Vector3(xEnd, yEnd, zMid),
       ];
-      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); hpCurves.push(curve);
       add('heatpipe', mesh(new THREE.TubeGeometry(curve, 64, 0.3, 12), M(cuKey, 'heatpipe')));
     }
   };
@@ -753,7 +756,7 @@ export function buildBoard(cfg, lib) {
             [gx - D / 2 + 0.2, yA, zB], [gx + D / 2 - 0.2, yA, zB], [gx + D / 2 + 0.9, (yLeg + yA) / 2, zB + 0.25],
             [gx + D / 2 + 2.4, yLeg, zHi], [xR, yLeg, zHi],
           ].map(p => new THREE.Vector3(...p));
-          const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+          const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5); hpCurves.push(curve);
           add('heatpipe', mesh(new THREE.TubeGeometry(curve, 160, 0.3, 14), M('copper', 'heatpipe')));
           // pontas seladas (onde o tubo foi fechado depois de receber a água)
           for (const e of [pts[0], pts[pts.length - 1]]) {
@@ -945,6 +948,47 @@ export function buildBoard(cfg, lib) {
     }
   }
 
+  // ---------------- caminhos de energia e de calor (animação de fluxo) ----------------
+  const flows = { power: [], heat: [] };
+  {
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const cr = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+    const gpuPt = V(gx, gy, zDieTop + 0.06);
+    // energia: conector (12 V) → fase do VRM (MOSFET + indutor) → GPU (~1 V)
+    const inputs = powerPts.length ? powerPts : [];
+    const slot = V(4.2 + 5.5, -0.4, ZF + 0.12); // até 75 W pelo slot PCIe
+    const srcs = [...inputs, slot];
+    const ph = phases.length ? phases : [[gx + D / 2 + 1, gy]];
+    ph.forEach(([cx, cy], i) => {
+      const a = srcs[i % srcs.length];
+      flows.power.push({ ez: 0, curve: cr([a, V(a.x, (a.y + cy) / 2, ZF + 0.25), V(cx + 0.3, cy, ZF + 0.2), V(cx + 1.05, cy, ZF + 0.62), V((cx + gx) / 2, (cy + gy) / 2, ZF + 0.3), gpuPt]) });
+    });
+    // calor: GPU → base → heatpipes → aletas → ar
+    const exitY = y0 + H + 2.2;
+    if (hpCurves.length) {
+      for (const c of hpCurves) {
+        const samp = t => c.getPointAt(t);
+        for (const [t0, t1] of [[0.5, 1], [0.5, 0]]) {
+          const pts = [gpuPt.clone()];
+          for (let k = 0; k <= 8; k++) pts.push(samp(t0 + (t1 - t0) * k / 8));
+          const end = pts[pts.length - 1];
+          pts.push(V(end.x, end.y + 1.2, end.z), V(end.x, exitY, end.z));
+          flows.heat.push({ ez: EZ.heatpipe, curve: cr(pts) });
+        }
+      }
+    } else {
+      const zc = Math.max(zTim1 + 0.6, (zTim1 + zTop) / 2);
+      const blower = cool.type === 'blower';
+      for (let i = 0; i < 8; i++) {
+        const off = (i - 3.5) * 0.5;
+        const pts = blower
+          ? [gpuPt.clone(), V(gx, gy + off * 0.6, zc), V(gx - 3, gy + off, zc), V(-1.5, gy + off, zc)]
+          : [gpuPt.clone(), V(gx + off * 0.5, gy, zc), V(gx + off * 2.2, gy + 2, zc), V(gx + off * 2.6, exitY, zc)];
+        flows.heat.push({ ez: EZ.coldplate, curve: cr(pts) });
+      }
+    }
+  }
+
   // ---------------- âncoras para rótulos ----------------
   const anchors = new Map();
   root.updateMatrixWorld(true);
@@ -959,7 +1003,7 @@ export function buildBoard(cfg, lib) {
   });
 
   const bounds = new THREE.Box3().setFromObject(root);
-  return { root, groups, anchors, fans, capTops, residues, bounds, dims: { L, H, zTop, gx, gy } };
+  return { root, groups, anchors, fans, capTops, residues, bounds, flows, dims: { L, H, zTop, gx, gy } };
 }
 
 // pá de ventoinha curva (meia-lua), no plano XY, centrada no ângulo 0

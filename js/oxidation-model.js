@@ -7,6 +7,24 @@
 //   fS  = enxofre/poluição (H₂S, SO₂)   fSal = maresia (íons cloreto)
 // Capacitor eletrolítico: vida útil dobra a cada 10 °C a menos (regra de Arrhenius).
 
+// cenários prontos (enxofre e sal em níveis 0, 1 e 2)
+export const PRESETS = [
+  { nome: 'Quarto com ar-condicionado', rh: 40, temp: 45, sulfur: 0, salt: 0 },
+  { nome: 'Casa comum', rh: 60, temp: 50, sulfur: 0, salt: 0 },
+  { nome: 'Casa na praia', rh: 82, temp: 50, sulfur: 0, salt: 2 },
+  { nome: 'Área industrial', rh: 65, temp: 50, sulfur: 2, salt: 0 },
+  { nome: 'Porão úmido', rh: 92, temp: 35, sulfur: 1, salt: 0 },
+  { nome: 'PC sem ventilação', rh: 55, temp: 80, sulfur: 0, salt: 0 },
+];
+
+// aplica a oxidação calculada num Viewer
+export function applyToViewer(viewer, preset, years) {
+  const c = { rh: preset.rh, temp: preset.temp, sulfur: preset.sulfur / 2, salt: preset.salt / 2, years };
+  const r = simulate(c);
+  viewer.setOxidation({ copper: { p: r.copper, kind: r.copperKind }, solder: r.solder, gold: r.gold, aluminum: r.aluminum, silver: r.silver }, r.electrolyte);
+  return { r, c, active: REACTIONS.filter(x => x.on(r, c)) };
+}
+
 export function humidityFactor(rh) {
   if (rh <= 40) return 0.05;
   if (rh <= 60) return 0.05 + (rh - 40) / 20 * 0.3;
