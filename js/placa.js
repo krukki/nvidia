@@ -4,6 +4,7 @@ import { renderComponent } from './component-info.js';
 const $ = s => document.querySelector(s);
 
 const GROUPS = [
+  ['★ Destaque', ['rtx3060']],
   ['Gerações antigas', ['era-agp', 'era-pcie']],
   ['Pascal · GTX 10', 'pascal'], ['Turing · GTX 16 / RTX 20', 'turing'], ['Ampere · RTX 30', 'ampere'],
   ['Ada · RTX 40', 'ada'], ['Blackwell · RTX 50', 'blackwell'],
@@ -82,7 +83,7 @@ function showComponent(id) {
 }
 
 function showModel(id, push = false) {
-  const m = models.find(x => x.id === id) || models.find(x => x.id === 'gtx1080fe');
+  const m = models.find(x => x.id === id) || models.find(x => x.id === 'rtx3060');
   current = m;
   const a = archs.find(x => x.id === m.arq);
   document.querySelectorAll('.mp-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === m.id));
@@ -261,6 +262,6 @@ if (!viewer) $('#tour-start').disabled = true;
 let start = params.get('modelo');
 if (!start && params.get('arq')) start = archs.find(a => a.id === params.get('arq'))?.modelo;
 if (!start && params.get('gpu')) { const g = gpus.find(x => x.nome === params.get('gpu')); if (g) start = modelForGpu(g, archs); }
-showModel(start || 'gtx1080fe');
+showModel(start || 'rtx3060');
 const peca = params.get('peca');
 if (peca && comps[peca]) viewer ? viewer.select(peca) : showComponent(peca);

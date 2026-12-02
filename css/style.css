@@ -290,3 +290,8 @@ table.data th.num { text-align: right; }
 .viewer-box:fullscreen .tour p { font-size: 1.15rem; }
 .viewer-box:fullscreen .tour .tour-ox { font-size: 1.02rem; }
 @media (max-width: 700px) { .present-btns { top: 30px; } .tour { bottom: 8px; padding: 12px 14px 10px; } .tour h3 { font-size: 1.1rem; } .tour p { font-size: .9rem; } }
+a.hero-3d { display: block; color: var(--text); text-decoration: none; }
+a.hero-3d:hover { border-color: var(--accent); }
+.hero-3d-tag { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; }
+.hero-3d-tag b { display: block; font-size: 1.05rem; }
+.hero-3d-tag span { font: .78rem var(--mono); color: var(--muted); }
