@@ -27,12 +27,14 @@
         <h1>O que existe dentro de uma placa de vídeo e por que ela oxida</h1>
         <p class="lead">Explore em 3D cada peça das placas GeForce, de 1999 até hoje: o que ela faz, do que é feita e como a umidade, o calor e a poluição a desgastam com o tempo.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="placa.html">Abrir os modelos 3D</a>
+          <a class="btn primary" href="placa.html?modelo=rtx3060">Explorar a RTX 3060 em 3D</a>
           <a class="btn" href="quimica.html">Aprender a química</a>
         </div>
         <div class="stats" id="stats"></div>
       </div>
-      <div class="hero-3d" id="hero3d" aria-label="Modelo 3D girando de uma placa de vídeo"></div>
+      <a class="hero-3d" id="hero3d" href="placa.html?modelo=rtx3060" aria-label="RTX 3060 em 3D: clique para explorar">
+        <span class="hero-3d-tag"><b>GeForce RTX 3060</b><span>Modelo de alto detalhe · clique para explorar e apresentar</span></span>
+      </a>
     </div>
   </section>
 
@@ -94,7 +96,7 @@
   const box = document.getElementById('hero3d');
   if (webglAvailable()) {
     const v = new Viewer(box, { interactive: false, autoRotate: true });
-    v.setModel(models.find(m => m.id === 'rtx4090fe'));
+    v.setModel(models.find(m => m.id === 'rtx3060'));
     v.controls.autoRotateSpeed = 1.2;
     window.__viewer = v;
   }
