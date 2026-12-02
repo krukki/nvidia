@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU por Dentro: anatomia, química e oxidação das placas GeForce</title>
+<meta name="description" content="Catálogo de todas as placas GeForce, modelos 3D interativos de cada componente, a química dos materiais e um simulador de oxidação. Projeto educacional.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
+</head>
+<body>
+<header class="site-header"></header>
+<main>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Projeto educacional · hardware + química</span>
+        <h1>O que existe dentro de uma placa de vídeo e por que ela oxida</h1>
+        <p class="lead">Explore em 3D cada peça das placas GeForce, de 1999 até hoje: o que ela faz, do que é feita e como a umidade, o calor e a poluição a desgastam com o tempo.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="placa.html">Abrir os modelos 3D</a>
+          <a class="btn" href="quimica.html">Aprender a química</a>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="hero-3d" id="hero3d" aria-label="Modelo 3D girando de uma placa de vídeo"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Por onde começar</span>
+      <div class="grid cols-3">
+        <a class="card" href="placa.html"><span class="icon">3D</span><h3>Modelos 3D</h3><p class="muted">22 modelos montados peça por peça. Clique em qualquer componente, separe as camadas e veja do que cada um é feito.</p></a>
+        <a class="card" href="catalogo.html"><span class="icon">≡</span><h3>Catálogo</h3><p class="muted">Todas as GeForce de desktop, da GeForce 256 à RTX 50, com busca, filtros e especificações.</p></a>
+        <a class="card" href="quimica.html"><span class="icon">e⁻</span><h3>Química</h3><p class="muted">Oxirredução, corrosão, passivação, semicondutores e calor, sempre com exemplos da placa.</p></a>
+        <a class="card" href="simulador.html"><span class="icon">⏱</span><h3>Simulador de oxidação</h3><p class="muted">Mude umidade, temperatura, enxofre, maresia e tempo e veja a placa envelhecer em 3D.</p></a>
+        <a class="card" href="tabela.html"><span class="icon">Cu</span><h3>Tabela periódica</h3><p class="muted">Os elementos químicos de uma GPU, onde estão e como reagem com o oxigênio.</p></a>
+        <a class="card" href="sobre.html"><span class="icon">?</span><h3>Fontes e limitações</h3><p class="muted">De onde vêm os dados, o que é aproximado e o que ainda pode ser adicionado.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Linha do tempo</span>
+      <h2>13 arquiteturas em 26 anos</h2>
+      <p class="muted">De 4 pipelines em 220 nm a mais de 21 mil núcleos CUDA em 4 nm. Clique numa geração para ver o modelo 3D.</p>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid cols-2">
+      <div>
+        <span class="eyebrow">A ideia central</span>
+        <h2>Oxidar é perder elétrons</h2>
+        <p>O cobre dos heatpipes escurece, a solda fica opaca, os capacitores estufam e os contatos falham. Por trás de tudo isso estão reações de <b>oxirredução</b>: metais perdendo elétrons para o oxigênio, com a ajuda da água, do calor e de poluentes.</p>
+        <div class="eq">2 Cu + O₂ → 2 CuO</div>
+        <p class="eq-desc">O cobre (NOX 0 → +2) oxida; o oxigênio (0 → −2) reduz.</p>
+        <a class="btn" href="quimica.html#oxidacao">Entender a reação →</a>
+      </div>
+      <div class="card">
+        <h3>O que cada metal sofre</h3>
+        <ul class="mat-list" style="margin-top:12px">
+          <li><a class="el-chip" href="tabela.html#Cu">Cu</a><div><b>Cobre</b><br><span class="muted small">Escurece (CuO) e fica verde com umidade (pátina).</span></div></li>
+          <li><a class="el-chip" href="tabela.html#Sn">Sn</a><div><b>Estanho (solda)</b><br><span class="muted small">Fica opaco (SnO₂), trinca e forma "whiskers".</span></div></li>
+          <li><a class="el-chip" href="tabela.html#Al">Al</a><div><b>Alumínio</b><br><span class="muted small">Se protege sozinho com Al₂O₃, mas é atacado por sal.</span></div></li>
+          <li><a class="el-chip" href="tabela.html#Au">Au</a><div><b>Ouro</b><br><span class="muted small">Não oxida, por isso cobre os contatos.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"></footer>
+<script type="module">
+  import { loadAll, esc } from './js/common.js';
+  const { gpus, archs, models, comps } = await loadAll();
+  document.getElementById('stats').innerHTML = [
+    [gpus.length, 'placas no catálogo'], [archs.length, 'arquiteturas'], [models.length, 'modelos 3D'], [Object.keys(comps).length, 'tipos de componente'],
+  ].map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+  document.getElementById('timeline').innerHTML = archs.map(a => `<a class="tl-item" href="placa.html?arq=${a.id}">
+    <span class="yr">${esc(a.anos)}</span><h4>${esc(a.nome)}</h4><p>${esc(a.series)}<br>${esc(a.processo)}</p></a>`).join('');
+  const { Viewer, webglAvailable } = await import('./js/viewer/viewer.js');
+  const box = document.getElementById('hero3d');
+  if (webglAvailable()) {
+    const v = new Viewer(box, { interactive: false, autoRotate: true });
+    v.setModel(models.find(m => m.id === 'rtx4090fe'));
+    v.controls.autoRotateSpeed = 1.2;
+    window.__viewer = v;
+  }
+</script>
+</body>
+</html>

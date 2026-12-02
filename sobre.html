@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fontes e limitações · GPU por Dentro</title>
+<meta name="description" content="De onde vêm os dados do GPU por Dentro, o que é aproximado, limitações conhecidas e ideias para o futuro.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header"></header>
+<main>
+  <div class="wrap section prose" style="padding-top:28px">
+    <span class="eyebrow">Sobre</span>
+    <h1>Fontes, limitações e próximos passos</h1>
+    <p class="lead">O GPU por Dentro é um projeto educacional. Esta página explica o que é preciso, o que é aproximado e o que ainda falta.</p>
+
+    <section>
+      <h2>Limitações</h2>
+      <ol>
+        <li><b>Os modelos 3D são representativos.</b> Cada modelo segue o projeto de referência da época (Founders Edition, quando existe) com proporções aproximadas. Placas de outros fabricantes (ASUS, MSI, Gigabyte, Zotac...) têm PCBs e coolers diferentes. A quantidade de chips de memória, de fases de VRM e os conectores seguem a placa real; posições exatas de componentes pequenos, não.</li>
+        <li><b>Gerações antigas usam modelos "de época".</b> As placas de 1999 a 2015 são representadas por dois modelos típicos (era AGP e início do PCIe). Da série GTX 10 em diante há modelos específicos por faixa de placa.</li>
+        <li><b>Especificações podem conter erros.</b> Os dados foram compilados a partir de fontes públicas e não puderam ser conferidos um por um. Ficaram de fora GPUs de notebook, versões OEM, edições regionais e algumas variantes de memória. Lançamentos muito recentes podem não constar. Se encontrar um erro, ele pode ser corrigido direto no arquivo <code>data/gpus.json</code>.</li>
+        <li><b>Sem fotos nem logotipos oficiais.</b> Por direitos autorais, todas as texturas são desenhadas por código, e as marcações nos chips são inventadas. Os nomes dos produtos aparecem só para identificá-los.</li>
+        <li><b>O simulador de oxidação é qualitativo.</b> Ele mostra tendências corretas (calor, umidade, sal e enxofre aceleram; ar seco protege), mas os números não são previsões reais.</li>
+        <li><b>A química foi simplificada</b> para o nível do ensino médio. Algumas reações de corrosão reais envolvem várias etapas intermediárias.</li>
+        <li><b>O site precisa de WebGL</b> para os modelos 3D. Em celulares mais simples o 3D pode ficar lento; os textos funcionam sem ele.</li>
+        <li><b>GitHub Pages hospeda só arquivos estáticos</b>: não há login, comentários, contagem de visitas nem banco de dados.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Fontes</h2>
+      <ul>
+        <li>Especificações: <a href="https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units" rel="noopener">Wikipedia, List of Nvidia graphics processing units</a> e <a href="https://www.techpowerup.com/gpu-specs/" rel="noopener">TechPowerUp GPU Database</a>.</li>
+        <li>Potenciais padrão de redução e condutividades térmicas: valores de tabelas de química geral (arredondados).</li>
+        <li>Regra de vida útil de capacitores eletrolíticos ("dobra a cada 10 °C"): folhas de dados de fabricantes de capacitores.</li>
+        <li>Diretiva RoHS (2002/95/CE, em vigor desde 2006): restrição de chumbo em eletrônicos.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Como o site foi feito</h2>
+      <ul>
+        <li>HTML, CSS e JavaScript puros, sem etapa de build. Hospedado no GitHub Pages.</li>
+        <li>3D com <a href="https://threejs.org" rel="noopener">three.js</a> (licença MIT), incluído no próprio repositório.</li>
+        <li>Cada modelo é gerado por código a partir de uma configuração em <code>data/models.json</code>: comprimento, tipo de cooler, quantidade de memórias, fases de VRM, conectores e saídas de vídeo.</li>
+        <li>Todo o conteúdo fica em arquivos JSON na pasta <code>data/</code>, para facilitar correções.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Ideias para o futuro</h2>
+      <ul>
+        <li>Modelos <code>.glb</code> mais realistas, feitos no Blender ou com licença livre, para substituir os procedurais.</li>
+        <li>Fotos reais de placas oxidadas, com licença Creative Commons.</li>
+        <li>Quiz ao final de cada lição de química.</li>
+        <li>Guia passo a passo de limpeza e manutenção.</li>
+        <li>Placas profissionais (Quadro/RTX Pro), de data center e Jetson.</li>
+        <li>Versão em inglês.</li>
+        <li>Comparador de placas lado a lado.</li>
+      </ul>
+    </section>
+
+    <div class="callout warn"><strong>Aviso</strong>Este site não tem nenhuma relação com a NVIDIA Corporation. NVIDIA, GeForce, RTX, GTX, Titan, SLI e NVLink são marcas registradas da NVIDIA Corporation. Abrir ou modificar uma placa de vídeo pode anular a garantia e causar danos; faça isso por sua conta e risco.</div>
+  </div>
+</main>
+<footer class="site-footer"></footer>
+<script type="module" src="js/common.js"></script>
+</body>
+</html>
