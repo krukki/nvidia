@@ -295,3 +295,23 @@ a.hero-3d:hover { border-color: var(--accent); }
 .hero-3d-tag { position: absolute; left: 16px; bottom: 14px; z-index: 2; pointer-events: none; }
 .hero-3d-tag b { display: block; font-size: 1.05rem; }
 .hero-3d-tag span { font: .78rem var(--mono); color: var(--muted); }
+
+/* controles extras */
+.toolbar { max-height: calc(100% - 20px); overflow-y: auto; }
+.tb-label { display: block; color: var(--muted); font-size: .8rem; margin: 4px 0 4px !important; cursor: default !important; }
+.tb-select { width: 100%; padding: 6px 8px; font-size: .84rem; margin-bottom: 4px; }
+.toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 6; background: rgba(10,14,12,.92); border: 1px solid var(--accent); color: var(--text); padding: 8px 14px; border-radius: 9px; font-size: .88rem; }
+.risk-tag { display: inline-block; font: 600 .7rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 4px 7px; border-radius: 5px; margin-left: 8px; vertical-align: middle; }
+.risk-tag.alto { background: rgba(255,42,42,.16); color: #ff6b6b; border: 1px solid rgba(255,42,42,.45); }
+.risk-tag.medio { background: rgba(255,154,26,.14); color: #ffb347; border: 1px solid rgba(255,154,26,.45); }
+.risk-tag.baixo { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(163,230,53,.35); }
+
+/* QR code */
+.qr-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(5,8,7,.92); display: grid; place-items: center; padding: 16px; cursor: pointer; }
+.qr-card { background: #fff; color: #111; border-radius: 16px; padding: 22px; text-align: center; max-width: min(92vw, 520px); }
+.qr-card svg { width: min(70vmin, 420px); height: auto; display: block; margin: 0 auto; }
+.qr-card p { margin: 10px 0 0; font: 500 .95rem var(--mono); word-break: break-all; }
+.qr-card b { display: block; font: 600 1.2rem var(--sans); margin-bottom: 10px; }
+table.data.vuln td { white-space: normal; vertical-align: top; min-width: 120px; }
+table.data.vuln td:nth-child(3) { min-width: 240px; }
+table.data.vuln tbody tr { cursor: default; }

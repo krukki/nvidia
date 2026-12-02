@@ -21,12 +21,15 @@ export class Viewer {
     this.hover = null; this.selected = null; this.pinned = null;
     this.spin = true; this.labelsOn = false;
     this.electrolyte = 0;
+    this.flowMode = 'none'; this.riskMap = null;
+    this.low = Viewer.loadLowPref();
 
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio, matchMedia('(max-width: 700px)').matches ? 1.5 : 2));
+    this._hiDPR = Math.min(window.devicePixelRatio, matchMedia('(max-width: 700px)').matches ? 1.5 : 2);
+    r.setPixelRatio(this.low ? 1 : this._hiDPR);
     r.outputColorSpace = THREE.SRGBColorSpace;
     r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.shadowMap.enabled = !this.low; r.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(r.domElement);
     r.domElement.classList.add('viewer-canvas');
 
@@ -88,6 +91,7 @@ export class Viewer {
     }
     this.cfg = cfg;
     this.board = buildBoard(cfg, this.lib);
+    if (this.low) this.spin = false;
     this.scene.add(this.board.root);
     this.lib.setDidactic(!!this._didactic);
     this.hover = this.selected = null;
@@ -96,12 +100,13 @@ export class Viewer {
     this.hidden.forEach(l => this.setLayerVisible(l, false));
     if (this._ox) this.setOxidation(this._ox, this.electrolyte);
     this._refreshHighlight();
+    this.setFlow(this.flowMode);
     this.resetCamera();
     return this.board;
   }
 
   // posições de câmera prontas: 'frente', 'camadas' (lateral, para a vista explodida), 'verso'
-  view(name = 'frente', animate = true, { lift = 0, centered = false } = {}) {
+  view(name = 'frente', animate = true, { lift = 0, centered = false, zoom = 1 } = {}) {
     if (!this.board) return;
     // enquadra a placa no estado atual (inclui a vista explodida)
     const b = new THREE.Box3().setFromObject(this.board.root), ctr = b.getCenter(new THREE.Vector3());
@@ -110,7 +115,7 @@ export class Viewer {
     const dist = Math.max(size.x, size.y * 1.6, size.z) * (narrow ? 2.4 : name === 'camadas' ? 1.9 : 1.6) + 10;
     const tgt = ctr.clone(); if (!narrow && this.opts.interactive && !centered) tgt.x += size.x * 0.1;
     const dir = { frente: [0.36, 0.3, 0.88], camadas: [0.85, 0.5, 0.6], verso: [-0.25, 0.3, -0.95] }[name] || [0.36, 0.3, 0.88];
-    const v = new THREE.Vector3(...dir).normalize().multiplyScalar(dist);
+    const v = new THREE.Vector3(...dir).normalize().multiplyScalar(dist * zoom);
     const pos = tgt.clone().add(v);
     if (lift) { const off = new THREE.Vector3(0, -dist * lift, 0); tgt.add(off); pos.add(off); }
     this._flyTo(pos, tgt, animate ? 700 : 0);
@@ -197,7 +202,78 @@ export class Viewer {
     const s = new Set(this.pinned || []);
     if (this.hover) s.add(this.hover);
     if (this.selected) s.add(this.selected);
-    this.lib.setHighlight(s);
+    this.lib.setHighlight(s, this.riskMap);
+  }
+
+  // vista de risco: map { peça: 'alto' | 'medio' | 'baixo' } ou null para desligar
+  setRiskView(riskByComp) {
+    if (!riskByComp) this.riskMap = null;
+    else {
+      const col = { alto: new THREE.Color('#ff2a2a'), medio: new THREE.Color('#ff9a1a') };
+      // o PCB e os capacitores minúsculos não brilham (cobririam a placa inteira de vermelho)
+      const skip = new Set(['pcb', 'mlcc']);
+      this.riskMap = new Map(Object.entries(riskByComp).filter(([k, r]) => col[r] && !skip.has(k)).map(([k, r]) => [k, col[r]]));
+    }
+    this._refreshHighlight();
+  }
+
+  // ---------- fluxo de energia / calor ----------
+  setFlow(mode = 'none') {
+    this.flowMode = mode;
+    if (this._flowObjs) { this._flowObjs.forEach(o => { this.scene.remove(o.mesh); o.mesh.geometry.dispose(); o.mesh.material.dispose(); }); }
+    this._flowObjs = [];
+    if (!this.board || mode === 'none') return;
+    const make = (list, colors, perCurve, size, speed) => {
+      if (!list.length) return;
+      const n = list.length * perCurve;
+      const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(size, 8, 6), new THREE.MeshBasicMaterial({ toneMapped: false, depthTest: false, transparent: true, opacity: 0.95 }), n);
+      mesh.renderOrder = 20; mesh.frustumCulled = false;
+      const parts = [];
+      list.forEach((f, ci) => { for (let k = 0; k < perCurve; k++) parts.push({ f, t: (k / perCurve + ci * 0.137) % 1 }); });
+      this.scene.add(mesh);
+      this._flowObjs.push({ mesh, parts, colors, speed });
+    };
+    const per = this.low ? 8 : 18;
+    if (mode === 'power' || mode === 'both') make(this.board.flows.power, [new THREE.Color('#5cc8ff'), new THREE.Color('#ffe14d')], per, 0.2, 0.3);
+    if (mode === 'heat' || mode === 'both') make(this.board.flows.heat, [new THREE.Color('#ffb02e'), new THREE.Color('#ff2a1a')], per, 0.24, 0.2);
+    this._updateFlow(0);
+  }
+  _updateFlow(dt) {
+    if (!this._flowObjs?.length) return;
+    const o3 = new THREE.Object3D(), c = new THREE.Color(), p = new THREE.Vector3();
+    const ex = this.explode * EXPLODE_SCALE;
+    for (const fo of this._flowObjs) {
+      fo.parts.forEach((pt, i) => {
+        pt.t = (pt.t + dt * fo.speed) % 1;
+        pt.f.curve.getPointAt(pt.t, p);
+        // calor: a parte que sai do chip acompanha a vista explodida aos poucos
+        p.z += ex * pt.f.ez * Math.min(1, pt.t * 4);
+        o3.position.copy(p);
+        const s = 0.6 + 0.6 * Math.sin(Math.PI * pt.t);
+        o3.scale.setScalar(s); o3.updateMatrix();
+        fo.mesh.setMatrixAt(i, o3.matrix);
+        // energia: azul (12 V) → amarelo (1 V); calor: laranja → vermelho e some ao sair
+        c.copy(fo.colors[0]).lerp(fo.colors[1], pt.t);
+        fo.mesh.setColorAt(i, c);
+      });
+      fo.mesh.instanceMatrix.needsUpdate = true;
+      if (fo.mesh.instanceColor) fo.mesh.instanceColor.needsUpdate = true;
+    }
+  }
+
+  // ---------- qualidade (modo PC fraco) ----------
+  static loadLowPref() { try { return localStorage.getItem('gpu-low') === '1'; } catch { return false; } }
+  setLowQuality(on, save = true) {
+    this.low = on;
+    this.renderer.setPixelRatio(on ? 1 : this._hiDPR);
+    this.renderer.shadowMap.enabled = !on;
+    this.scene.traverse(o => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { m.needsUpdate = true; }); } });
+    this.scene.environmentIntensity = on ? 0.7 : 0.9;
+    if (on) this.spin = false;
+    this.resize();
+    if (this.flowMode !== 'none') this.setFlow(this.flowMode);
+    if (save) { try { localStorage.setItem('gpu-low', on ? '1' : '0'); } catch { /* sem armazenamento */ } }
+    if (this.opts.onQuality) this.opts.onQuality(on);
   }
 
   // oxidação (simulador)
@@ -295,6 +371,16 @@ export class Viewer {
     if (!this.visible || document.hidden) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     if (this.board && this.spin) for (const f of this.board.fans) f.rotation.z += dt * 6 * f.userData.spin;
+    this._updateFlow(dt);
+    // detecção automática de PC fraco: mede o FPS nos primeiros segundos
+    if (!this.low && !this._fpsDone) {
+      this._fpsT = (this._fpsT || 0) + dt; this._fpsN = (this._fpsN || 0) + 1;
+      if (this._fpsT > 4) {
+        this._fpsDone = true;
+        let pref = null; try { pref = localStorage.getItem('gpu-low'); } catch { /* */ }
+        if (this._fpsN / this._fpsT < 24 && pref !== '0') { this.setLowQuality(true, false); if (this.opts.onAutoLow) this.opts.onAutoLow(); }
+      }
+    }
     if (this._fly) this._fly(performance.now());
     this.controls.update();
     this.renderer.render(this.scene, this.camera);

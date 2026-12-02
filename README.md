@@ -10,7 +10,7 @@ Site educacional sobre as placas de vídeo **GeForce**: um catálogo de todas as
 |---|---|
 | `index.html` | Início, linha do tempo das 13 arquiteturas |
 | `catalogo.html` | 191 placas com busca, filtros e ordenação |
-| `placa.html` | 22 modelos 3D: clique nas peças, vista explodida, camadas, modo didático e **modo apresentação** (tour guiado em tela cheia; setas ← → para navegar, Esc para sair). A RTX 3060 é o modelo de alto detalhe |
+| `placa.html` | 22 modelos 3D: clique nas peças, vista explodida, camadas, modo didático e **modo apresentação** (tour guiado em tela cheia; setas ← → para navegar, Esc para sair). A RTX 3060 é o modelo de alto detalhe. Também tem fluxo de energia e calor animado, vista de partes vulneráveis, envelhecimento por anos de uso, QR code e modo PC fraco |
 | `quimica.html` | Oxirredução, corrosão, passivação, semicondutores, fabricação, calor |
 | `simulador.html` | Umidade, temperatura, enxofre, maresia e tempo → a placa envelhece em 3D |
 | `tabela.html` | Tabela periódica com os elementos usados numa GPU |
@@ -56,6 +56,8 @@ js/viewer/materials.js    materiais realistas, modo didático e aparência oxida
 js/viewer/textures.js     texturas desenhadas por código (PCB, chips, metal escovado)
 js/oxidation-model.js     modelo qualitativo de oxidação do simulador
 vendor/three/             three.js r170 (MIT), incluído para não depender de CDN
+vendor/qrcode/            qrcode-generator 1.4.4 (MIT), para o botão de QR code
+js/qr.js                  painel de QR code
 ```
 
 Sem etapa de build: HTML, CSS e JavaScript puros (módulos ES).
@@ -63,5 +65,6 @@ Sem etapa de build: HTML, CSS e JavaScript puros (módulos ES).
 ## Licenças
 
 - three.js: MIT (`vendor/three/LICENSE`).
+- qrcode-generator: MIT (aviso de licença no topo de `vendor/qrcode/qrcode.js`).
 - Texturas: geradas por código.
 - Logotipos NVIDIA e GeForce (`assets/logos/`, do Wikimedia Commons): marcas da NVIDIA Corporation, usadas apenas porque este é um trabalho escolar. Remova a pasta se o site for usado fora desse contexto.

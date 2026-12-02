@@ -34,6 +34,7 @@
           <li><a href="#pcb">10. A química do PCB</a></li>
           <li><a href="#calor">11. Calor e mudança de estado</a></li>
           <li><a href="#cuidados">12. Limpeza e segurança</a></li>
+          <li><a href="#vulneraveis">13. Partes mais vulneráveis</a></li>
         </ol>
       </nav>
 
@@ -192,13 +193,36 @@
           </ul>
           <p><a class="btn primary" href="placa.html">Explorar os componentes em 3D →</a></p>
         </section>
+
+        <section id="vulneraveis">
+          <h2>13. Partes mais vulneráveis</h2>
+          <p>O chip da GPU quase não oxida. O desempenho cai por dois caminhos: <b>calor</b> (a placa esquenta e a GPU reduz o próprio clock, o chamado <i>thermal throttling</i>) e <b>mau contato elétrico</b> (travamentos, artefatos na tela, desligamentos e, no pior caso, queima).</p>
+          <div class="table-wrap"><table class="data vuln" id="vuln"><thead><tr><th>Parte</th><th>Risco</th><th>Efeito no desempenho</th><th>Proteção de fábrica</th></tr></thead><tbody></tbody></table></div>
+          <p style="margin-top:12px"><a class="btn" href="placa.html?modelo=rtx3060&risco=1" id="vuln-3d">Ver as partes vulneráveis em 3D →</a></p>
+          <h3 style="margin-top:24px">O que precisa de mais proteção (em ordem)</h3>
+          <ol>
+            <li><b>Conector de energia</b>: encaixar até o clique, não dobrar o cabo perto dele e não reaproveitar cabo velho.</li>
+            <li><b>VRM e memórias</b>: ventilação boa e pads térmicos em bom estado; são as partes que mais esquentam depois da GPU.</li>
+            <li><b>Soldas BGA</b>: evitar temperaturas extremas; refrigeração boa reduz os ciclos de dilatação.</li>
+            <li><b>Contatos PCIe e de vídeo</b>: não tocar com os dedos (o suor tem sal e ácidos) e tampar as portas que não são usadas.</li>
+            <li><b>PCB exposto</b>: limpar a poeira, que segura umidade e sal, e remover resíduos com álcool isopropílico 99%.</li>
+          </ol>
+          <div class="callout tip"><strong>Regras gerais</strong>Umidade abaixo de cerca de 60%, longe da maresia e de poluição com enxofre, sílica gel ao guardar a placa e pasta térmica trocada a cada 2 a 4 anos. Em ambientes muito agressivos, a indústria cobre a placa com um verniz protetor (<i>conformal coating</i>).</div>
+        </section>
       </div>
     </div>
   </div>
 </main>
 <footer class="site-footer"></footer>
 <script type="module">
-  import './js/common.js';
+  import { loadJSON, esc } from './js/common.js';
+  // tabela de partes vulneráveis (gerada de data/components.json)
+  loadJSON('components').then(comps => {
+    const ord = { alto: 0, medio: 1, baixo: 2 };
+    const rows = Object.entries(comps).filter(([, c]) => c.risco !== 'baixo').sort((a, b) => ord[a[1].risco] - ord[b[1].risco]);
+    document.querySelector('#vuln tbody').innerHTML = rows.map(([k, c]) => `<tr><td><a href="placa.html?modelo=rtx3060&peca=${k}">${esc(c.nome)}</a></td>
+      <td><span class="risk-tag ${c.risco}" style="margin:0">${c.risco === 'medio' ? 'médio' : c.risco}</span></td><td>${esc(c.efeitoDesempenho)}</td><td class="muted">${esc(c.protecao)}</td></tr>`).join('');
+  });
   // gráfico de potenciais de redução
   const pots = [['Ouro (Au³⁺/Au)', 1.50, '#ffd23f'], ['Prata (Ag⁺/Ag)', 0.80, '#c9c9d6'], ['Cobre (Cu²⁺/Cu)', 0.34, '#f07f3c'], ['Hidrogênio (H⁺/H₂)', 0, '#5f7369'],
     ['Chumbo (Pb²⁺/Pb)', -0.13, '#8f96a3'], ['Estanho (Sn²⁺/Sn)', -0.14, '#5a9cff'], ['Níquel (Ni²⁺/Ni)', -0.25, '#4fd1a0'], ['Ferro (Fe²⁺/Fe)', -0.44, '#9a6e5c'],

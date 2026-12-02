@@ -1,17 +1,9 @@
 import { loadAll, esc } from './common.js';
-import { simulate, REACTIONS } from './oxidation-model.js';
+import { simulate, REACTIONS, PRESETS } from './oxidation-model.js';
 
 const $ = s => document.querySelector(s);
 const { models } = await loadAll();
 
-const PRESETS = [
-  { nome: 'Quarto com ar-condicionado', rh: 40, temp: 45, sulfur: 0, salt: 0 },
-  { nome: 'Casa comum', rh: 60, temp: 50, sulfur: 0, salt: 0 },
-  { nome: 'Casa na praia', rh: 82, temp: 50, sulfur: 0, salt: 2 },
-  { nome: 'Área industrial', rh: 65, temp: 50, sulfur: 2, salt: 0 },
-  { nome: 'Porão úmido', rh: 92, temp: 35, sulfur: 1, salt: 0 },
-  { nome: 'PC sem ventilação', rh: 55, temp: 80, sulfur: 0, salt: 0 },
-];
 const LEVEL = ['nenhuma', 'média', 'alta'];
 const SALT = ['longe do mar', 'perto do mar', 'beira-mar'];
 const MATNAMES = {

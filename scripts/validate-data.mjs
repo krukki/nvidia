@@ -57,6 +57,8 @@ for (const c of used) if (!comps[c]) err(`componente "${c}" aparece no 3D mas n�
 for (const [id, c] of Object.entries(comps)) {
   for (const k of ['nome', 'cat', 'oque', 'como']) if (!c[k]) err(`componente ${id}: falta "${k}"`);
   if (!c.oxid?.efeito || !c.oxid?.reacoes?.length) err(`componente ${id}: falta seção de oxidação`);
+  if (!['alto', 'medio', 'baixo'].includes(c.risco)) err(`componente ${id}: risco inválido "${c.risco}"`);
+  if (!c.efeitoDesempenho || !c.protecao) err(`componente ${id}: falta efeitoDesempenho/protecao`);
   for (const s of c.elementos || []) if (!syms.has(s)) err(`componente ${id}: elemento "${s}" não existe`);
   for (const m of c.materiais || []) if (!syms.has(m.s)) err(`componente ${id}: material "${m.s}" não existe`);
 }

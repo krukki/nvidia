@@ -1,5 +1,7 @@
 import { loadAll, esc, fmtMem, fmtNum, modelForGpu } from './common.js';
 import { renderComponent } from './component-info.js';
+import { PRESETS, applyToViewer } from './oxidation-model.js';
+import { showQR } from './qr.js';
 
 const $ = s => document.querySelector(s);
 
@@ -35,7 +37,12 @@ const { Viewer, webglAvailable } = await import('./viewer/viewer.js');
 if (!webglAvailable()) {
   box.insertAdjacentHTML('beforeend', '<div class="viewer-msg"><div><b>Seu navegador não suporta WebGL.</b><br>Os textos de cada peça continuam disponíveis abaixo.</div></div>');
 } else {
-  viewer = new Viewer(box, { names, onSelect: id => showComponent(id) });
+  viewer = new Viewer(box, {
+    names, onSelect: id => showComponent(id),
+    onQuality: on => { $('#lowq').checked = on; if (on) $('#spin').checked = false; },
+    onAutoLow: () => toast('Qualidade reduzida para o 3D ficar mais fluido (dá para mudar nos controles).'),
+  });
+  $('#lowq').checked = viewer.low; if (viewer.low) $('#spin').checked = false;
   window.__viewer = viewer; // usado nos testes automatizados
 }
 
@@ -62,6 +69,35 @@ $('#tb-toggle').addEventListener('click', () => {
   const t = $('#toolbar'); const c = t.classList.toggle('collapsed'); $('#tb-toggle').setAttribute('aria-expanded', !c);
 });
 if (matchMedia('(max-width: 700px)').matches) { $('#toolbar').classList.add('collapsed'); $('#tb-toggle').setAttribute('aria-expanded', 'false'); }
+
+// ---------- fluxo, risco, envelhecimento, qualidade e QR ----------
+const riskByComp = Object.fromEntries(Object.entries(comps).map(([k, c]) => [k, c.risco]));
+const FLOW_LEG = {
+  power: '<div><i style="background:#5cc8ff"></i>12 V chegando</div><div><i style="background:#ffe14d"></i>~1 V na GPU</div>',
+  heat: '<div><i style="background:#ffb02e"></i>Calor saindo do chip</div><div><i style="background:#ff2a1a"></i>Calor indo para o ar</div>',
+};
+function setFlowUI(mode) {
+  $('#flow').value = mode; viewer?.setFlow(mode);
+  const lg = $('#flow-legend'); lg.hidden = mode === 'none';
+  lg.innerHTML = mode === 'both' ? FLOW_LEG.power + FLOW_LEG.heat : FLOW_LEG[mode] || '';
+}
+function setRiskUI(on) { $('#risk').checked = on; $('#risk-legend').hidden = !on; viewer?.setRiskView(on ? riskByComp : null); }
+$('#flow').addEventListener('change', e => setFlowUI(e.target.value));
+$('#risk').addEventListener('change', e => setRiskUI(e.target.checked));
+$('#env').innerHTML = PRESETS.map((p, i) => `<option value="${i}"${i === 2 ? ' selected' : ''}>${esc(p.nome)}</option>`).join('');
+function setAge(years) {
+  $('#years').value = years;
+  $('#years-v').textContent = years ? `${String(+(+years).toFixed(1)).replace('.', ',')} ${years == 1 ? 'ano' : 'anos'}` : 'nova';
+  if (!viewer) return;
+  const { active } = applyToViewer(viewer, PRESETS[+$('#env').value], +years);
+  $('#age-info').innerHTML = years > 0 && active.length ? active.slice(0, 3).map(a => `<span class="mono">${esc(a.eq)}</span>`).join('<br>') : '';
+}
+$('#years').addEventListener('input', e => setAge(+e.target.value));
+$('#env').addEventListener('change', () => setAge(+$('#years').value));
+$('#lowq').addEventListener('change', e => viewer?.setLowQuality(e.target.checked));
+$('#qr-btn').addEventListener('click', () => showQR(`placa.html?modelo=${current?.id || 'rtx3060'}`, 'Abra este modelo no celular'));
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
 
 // ---------- painel ----------
 function showOverview() {
@@ -93,7 +129,7 @@ function showModel(id, push = false) {
   $('#vt-name').textContent = m.nome; $('#vt-ex').textContent = a.nome + ' · ' + a.processo;
   document.title = `${m.nome} em 3D · GPU por Dentro`;
 
-  if (viewer) viewer.setModel(m);
+  if (viewer) { viewer.setModel(m); if (+$('#years').value) setAge(+$('#years').value); }
   autoView = true;
   if (viewer && viewer.explode > 0) { autoView = false; viewer.view('camadas', false); }
   const present = new Set(viewer ? viewer.componentsPresent() : Object.keys(comps));
@@ -161,6 +197,12 @@ const TIM = ['thermal-paste', 'liquid-metal', 'thermal-pad'];
 const BACK = [-0.25, 0.3, -0.92], IO = [-0.92, 0.25, 0.35], BELOW = [0.25, -0.45, 0.86];
 const TOUR = [
   { intro: true, view: 'frente' },
+  { custom: true, view: 'frente', flow: 'power', hide: [...COOLER, ...TIM], cat: 'Energia', title: 'Caminho da energia',
+    text: 'A fonte manda <b>12 V</b> pelo conector (e até 75 W pelo slot PCIe). Nas fases do VRM, os MOSFETs ligam e desligam centenas de milhares de vezes por segundo e os indutores suavizam a corrente: a GPU recebe cerca de <b>1 V</b>, com corrente muito alta.',
+    ox: '<b>Oxidação:</b> um terminal oxidado tem mais resistência. Como P = I²R, o contato esquenta, oxida mais e pode derreter.' },
+  { custom: true, view: 'frente', flow: 'heat', hide: ['shroud', 'fan', 'blower-fan'], cat: 'Calor', title: 'Caminho do calor',
+    text: 'Quase toda a energia vira calor. Ele passa do chip para a base de cobre, viaja pelos heatpipes (a água dentro <b>evapora</b> no lado quente e <b>condensa</b> no lado frio), espalha-se pelas aletas e o ar das ventoinhas o leva embora.',
+    ox: '<b>Oxidação e desgaste:</b> pasta térmica ressecada e poeira bloqueiam esse caminho; a GPU esquenta e reduz o próprio clock (throttling).' },
   { comp: 'shroud', scale: 1.1 },
   { comp: 'fan', scale: 1.5 },
   { comp: 'blower-fan', hide: ['shroud'], scale: 2 },
@@ -190,11 +232,17 @@ const TOUR = [
   { comp: 'bracket', dir: IO, scale: 1.2 },
   { comp: 'backplate', dir: BACK, scale: 1.1 },
   { comp: 'x-bracket', dir: BACK, scale: 2 },
+  { custom: true, view: 'frente', risk: true, hide: [...COOLER, 'thermal-pad'], cat: 'Oxidação', title: 'Onde a oxidação mais prejudica',
+    text: 'Em <b style="color:#ff6b6b">vermelho</b>, risco alto: conector de energia, soldas BGA, VRM e pasta térmica (as trilhas expostas do PCB também). Em <b style="color:#ffb347">laranja</b>, risco médio: contatos dourados, saídas de vídeo, memórias, pads térmicos e ventoinhas.',
+    ox: '<b>Proteção:</b> umidade abaixo de 60%, longe da maresia, cabo de energia bem encaixado e pasta térmica trocada a cada 2 a 4 anos.' },
+  { custom: true, view: 'frente', age: 15, hide: ['shroud', 'fan', 'blower-fan', 'fins', 'midplate'], cat: 'Oxidação', title: 'Envelhecimento: 15 anos na praia',
+    text: 'Com umidade alta e sal no ar, o cobre exposto escurece e fica <b>verde</b> (pátina), a solda fica opaca e os contatos começam a ter pontos de corrosão. O ouro continua brilhando.',
+    ox: '<span class="mono">2 Cu + O₂ + CO₂ + H₂O → Cu₂(OH)₂CO₃</span> (pátina verde)' },
   { outro: true, explode: 0.85, view: 'camadas' },
 ];
 const strip = h => h.replace(/<[^>]+>/g, '');
 const firstSentence = t => { const m = strip(t).match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : strip(t); };
-let touring = false, tourSteps = [], tourI = 0, tourTimer = null;
+let touring = false, tourSteps = [], tourI = 0, tourTimer = null, ageAnim = 0;
 const tourEl = $('#tour');
 
 window.__tourGo = i => tourGo(i); // usado nos testes automatizados
@@ -204,12 +252,21 @@ function tourGo(i) {
   const ex = st.explode || 0;
   viewer.setExplode(ex); $('#explode').value = Math.round(ex * 100); $('#explode-v').textContent = Math.round(ex * 100) + '%';
   viewer.setHidden(new Set(st.hide || []));
+  setFlowUI(st.flow || 'none');
+  setRiskUI(!!st.risk);
+  cancelAnimationFrame(ageAnim);
+  if (st.age) {
+    $('#env').value = 2; const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 4000); setAge(Math.round(st.age * k * 2) / 2); if (k < 1) ageAnim = requestAnimationFrame(step); };
+    ageAnim = requestAnimationFrame(step);
+  } else if (+$('#years').value) setAge(0);
   let title, text, ox = '', cat = '';
   if (st.intro) { title = current.nome; text = current.desc; cat = archs.find(a => a.id === current.arq).nome; }
+  else if (st.custom) { title = st.title; text = st.text; ox = st.ox || ''; cat = st.cat; }
   else if (st.outro) { title = 'Vista explodida'; text = 'Todas as camadas separadas: do backplate e do PCB, passando pela GPU, pela pasta térmica e pela base de cobre, até as aletas, as ventoinhas e a carenagem.'; cat = 'Resumo'; }
   else { const c = comps[st.comp]; title = c.nome; text = c.oque; cat = c.cat; ox = '<b>Oxidação:</b> ' + firstSentence(c.oxid.efeito); }
   if (st.comp) { viewer.selected = st.comp; viewer._refreshHighlight(); showComponent(st.comp); viewer.focus(st.comp, { dir: st.dir, scale: st.scale, min: st.min, lift: box.clientHeight > 500 ? 0.12 : 0.2 }); }
-  else { viewer.selected = null; viewer._refreshHighlight(); showOverview(); viewer.view(st.view || 'frente', true, { lift: 0.13, centered: true }); }
+  else { viewer.selected = null; viewer._refreshHighlight(); showOverview(); viewer.view(st.view || 'frente', true, { lift: 0.07, centered: true, zoom: 1.12 }); }
   $('#tour-step').textContent = `${tourI + 1} / ${tourSteps.length}`;
   $('#tour-cat').textContent = cat;
   $('#tour-title').textContent = title;
@@ -234,6 +291,7 @@ function tourStop() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   viewer.setHidden(new Set());
   viewer.setExplode(0); $('#explode').value = 0; $('#explode-v').textContent = '0%';
+  cancelAnimationFrame(ageAnim); setAge(0); setFlowUI('none'); setRiskUI(false);
   viewer.select(null); viewer.view('frente');
 }
 function tourAuto(on) {
@@ -265,3 +323,4 @@ if (!start && params.get('gpu')) { const g = gpus.find(x => x.nome === params.ge
 showModel(start || 'rtx3060');
 const peca = params.get('peca');
 if (peca && comps[peca]) viewer ? viewer.select(peca) : showComponent(peca);
+if (params.get('risco') === '1' && viewer) { setRiskUI(true); viewer.setLayerVisible('cooler', false); document.querySelector('[data-layer="cooler"]').checked = false; }

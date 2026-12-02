@@ -29,6 +29,7 @@
         <div class="hero-actions">
           <a class="btn primary" href="placa.html?modelo=rtx3060">Explorar a RTX 3060 em 3D</a>
           <a class="btn" href="quimica.html">Aprender a química</a>
+          <button class="btn" id="home-qr" type="button" title="QR code para abrir o site no celular">QR code</button>
         </div>
         <div class="stats" id="stats"></div>
       </div>
@@ -92,6 +93,7 @@
   ].map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
   document.getElementById('timeline').innerHTML = archs.map(a => `<a class="tl-item" href="placa.html?arq=${a.id}">
     <span class="yr">${esc(a.anos)}</span><h4>${esc(a.nome)}</h4><p>${esc(a.series)}<br>${esc(a.processo)}</p></a>`).join('');
+  document.getElementById('home-qr').addEventListener('click', async () => (await import('./js/qr.js')).showQR('', 'Abra o site no celular'));
   const { Viewer, webglAvailable } = await import('./js/viewer/viewer.js');
   const box = document.getElementById('hero3d');
   if (webglAvailable()) {

@@ -54,7 +54,10 @@
 "Br",
 "O"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "alto",
+"efeitoDesempenho": "Com umidade e tensão, o cobre forma dendritas entre trilhas e causa curto-circuito.",
+"protecao": "Máscara de solda (verniz) cobrindo as trilhas."
 },
 "gold-fingers": {
 "nome": "Contatos dourados (encaixe PCIe/AGP)",
@@ -100,7 +103,10 @@
 "Cu",
 "Co"
 ],
-"sim": "gold"
+"sim": "gold",
+"risco": "medio",
+"efeitoDesempenho": "Placa não reconhecida ou link PCIe mais lento quando o níquel corrói pelos poros do ouro.",
+"protecao": "Banho de ouro sobre níquel."
 },
 "gpu-die": {
 "nome": "Chip da GPU (die de silício)",
@@ -157,7 +163,10 @@
 "O",
 "Hf"
 ],
-"sim": null
+"sim": null,
+"risco": "baixo",
+"efeitoDesempenho": "O silício quase não oxida; o risco é o calor e a eletromigração ao longo de anos.",
+"protecao": "Camada de SiO₂ e resina de preenchimento."
 },
 "gpu-substrate": {
 "nome": "Substrato do chip",
@@ -199,7 +208,10 @@
 "Sn",
 "Ag"
 ],
-"sim": "solder"
+"sim": "solder",
+"risco": "baixo",
+"efeitoDesempenho": "Bem protegido sob o cooler.",
+"protecao": "Resina e underfill."
 },
 "bga": {
 "nome": "Esferas de solda (BGA)",
@@ -245,7 +257,10 @@
 "Cu",
 "Pb"
 ],
-"sim": "solder"
+"sim": "solder",
+"risco": "alto",
+"efeitoDesempenho": "Artefatos coloridos, travamentos e tela preta quando as esferas trincam e oxidam.",
+"protecao": "Resina de preenchimento (underfill) sob o chip."
 },
 "vram": {
 "nome": "Memória de vídeo (VRAM)",
@@ -287,7 +302,10 @@
 "Sn",
 "C"
 ],
-"sim": "solder"
+"sim": "solder",
+"risco": "medio",
+"efeitoDesempenho": "Artefatos em forma de quadradinhos quando a solda das memórias falha.",
+"protecao": "Encapsulamento de epóxi."
 },
 "vrm-mosfet": {
 "nome": "MOSFETs do VRM (estágios de potência)",
@@ -324,7 +342,10 @@
 "Cu",
 "Sn"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "alto",
+"efeitoDesempenho": "Energia instável para a GPU: travamentos em jogos pesados e risco de queima.",
+"protecao": "Pads térmicos e midplate tirando o calor."
 },
 "choke": {
 "nome": "Indutores (chokes)",
@@ -367,7 +388,10 @@
 "Zn",
 "O"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "baixo",
+"efeitoDesempenho": "Raramente afeta: a ferrite já é um óxido.",
+"protecao": "Núcleo de ferrite (óxido) estável."
 },
 "cap-electrolytic": {
 "nome": "Capacitores eletrolíticos",
@@ -414,7 +438,10 @@
 "B",
 "H"
 ],
-"sim": "electrolyte"
+"sim": "electrolyte",
+"risco": "medio",
+"efeitoDesempenho": "Tensão instável e reinícios quando o capacitor estufa.",
+"protecao": "Respiro de segurança no topo (o \"K\")."
 },
 "cap-polymer": {
 "nome": "Capacitores de polímero (sólidos)",
@@ -457,7 +484,10 @@
 "Ta",
 "O"
 ],
-"sim": "aluminum"
+"sim": "aluminum",
+"risco": "baixo",
+"efeitoDesempenho": "Raramente falha.",
+"protecao": "Sem líquido: não estufa."
 },
 "mlcc": {
 "nome": "Capacitores cerâmicos (MLCC)",
@@ -500,7 +530,10 @@
 "Sn",
 "O"
 ],
-"sim": "solder"
+"sim": "solder",
+"risco": "medio",
+"efeitoDesempenho": "Uma trinca + umidade pode virar curto.",
+"protecao": "Cerâmica estável; terminações estanhadas."
 },
 "power-connector": {
 "nome": "Conector de energia",
@@ -546,7 +579,10 @@
 "Sn",
 "C"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "alto",
+"efeitoDesempenho": "Quedas de tensão e desligamentos; no extremo, o conector derrete (é a peça com mais corrente por pino).",
+"protecao": "Terminais com banho de estanho e trava de encaixe."
 },
 "bios": {
 "nome": "Chip da BIOS (firmware)",
@@ -583,7 +619,10 @@
 "Cu",
 "Sn"
 ],
-"sim": "solder"
+"sim": "solder",
+"risco": "baixo",
+"efeitoDesempenho": "Raro: terminais oxidados ou firmware corrompido depois de muitos anos.",
+"protecao": "Encapsulamento de epóxi."
 },
 "display-io": {
 "nome": "Saídas de vídeo",
@@ -625,7 +664,10 @@
 "Fe",
 "Cu"
 ],
-"sim": "gold"
+"sim": "gold",
+"risco": "medio",
+"efeitoDesempenho": "Imagem piscando ou sem sinal no monitor.",
+"protecao": "Contatos banhados a ouro e carcaça niquelada."
 },
 "bracket": {
 "nome": "Suporte metálico (bracket)",
@@ -666,7 +708,10 @@
 "Ni",
 "Zn"
 ],
-"sim": null
+"sim": null,
+"risco": "baixo",
+"efeitoDesempenho": "Ferrugem superficial, só estética.",
+"protecao": "Niquelação ou zincagem."
 },
 "sli": {
 "nome": "Conector SLI / NVLink",
@@ -703,7 +748,10 @@
 "Ni",
 "Cu"
 ],
-"sim": "gold"
+"sim": "gold",
+"risco": "baixo",
+"efeitoDesempenho": "Só afeta quem usa duas placas.",
+"protecao": "Banho de ouro."
 },
 "coldplate": {
 "nome": "Base do cooler (cold plate)",
@@ -739,7 +787,10 @@
 "Cu",
 "Ni"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "baixo",
+"efeitoDesempenho": "Escurece, mas a camada de óxido é tão fina que quase não muda a temperatura.",
+"protecao": "Niquelação em muitos modelos."
 },
 "vapor-chamber": {
 "nome": "Câmara de vapor",
@@ -781,7 +832,10 @@
 "O",
 "Ni"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "baixo",
+"efeitoDesempenho": "Só vira problema se furar e perder o vácuo.",
+"protecao": "Cobre selado, muitas vezes niquelado."
 },
 "heatpipe": {
 "nome": "Heatpipes",
@@ -828,7 +882,10 @@
 "Ni",
 "S"
 ],
-"sim": "copper"
+"sim": "copper",
+"risco": "baixo",
+"efeitoDesempenho": "Escurece ou fica verde por fora, quase sem efeito; o perigo é furar e perder o vácuo.",
+"protecao": "Tubo selado; às vezes niquelado."
 },
 "fins": {
 "nome": "Aletas (dissipador)",
@@ -870,7 +927,10 @@
 "Ni",
 "Cu"
 ],
-"sim": "aluminum"
+"sim": "aluminum",
+"risco": "baixo",
+"efeitoDesempenho": "O alumínio se protege sozinho (Al₂O₃); a poeira atrapalha muito mais.",
+"protecao": "Passivação natural do alumínio."
 },
 "fan": {
 "nome": "Ventoinhas",
@@ -912,7 +972,10 @@
 "Fe",
 "Nd"
 ],
-"sim": null
+"sim": null,
+"risco": "medio",
+"efeitoDesempenho": "Lubrificante oxidado: a ventoinha gira menos, a temperatura sobe e vem o throttling.",
+"protecao": "Rolamento fechado."
 },
 "blower-fan": {
 "nome": "Ventoinha radial (blower)",
@@ -949,7 +1012,10 @@
 "Cu",
 "Fe"
 ],
-"sim": null
+"sim": null,
+"risco": "medio",
+"efeitoDesempenho": "Lubrificante oxidado: menos ar, mais calor e throttling.",
+"protecao": "Rolamento fechado."
 },
 "shroud": {
 "nome": "Carenagem (shroud)",
@@ -982,7 +1048,10 @@
 "C",
 "O"
 ],
-"sim": "aluminum"
+"sim": "aluminum",
+"risco": "baixo",
+"efeitoDesempenho": "Só estético.",
+"protecao": "Plástico ou alumínio anodizado."
 },
 "thermal-paste": {
 "nome": "Pasta térmica",
@@ -1025,7 +1094,10 @@
 "Ag",
 "O"
 ],
-"sim": "silver"
+"sim": "silver",
+"risco": "alto",
+"efeitoDesempenho": "Ressecada, deixa a GPU 10 a 20 °C mais quente; a placa reduz o clock (throttling) e perde FPS.",
+"protecao": "Não oxida, mas precisa ser trocada a cada 2 a 4 anos."
 },
 "liquid-metal": {
 "nome": "Metal líquido",
@@ -1067,7 +1139,10 @@
 "Sn",
 "O"
 ],
-"sim": null
+"sim": null,
+"risco": "alto",
+"efeitoDesempenho": "Se escorrer, causa curto; se secar ou for absorvido pelo cobre, a temperatura sobe.",
+"protecao": "Vedação de espuma ao redor do chip."
 },
 "thermal-pad": {
 "nome": "Pads térmicos",
@@ -1105,7 +1180,10 @@
 "B",
 "O"
 ],
-"sim": null
+"sim": null,
+"risco": "medio",
+"efeitoDesempenho": "Pads ressecados deixam memória e VRM mais quentes; podem surgir erros de memória.",
+"protecao": "Silicone estável; troca junto com a pasta."
 },
 "backplate": {
 "nome": "Backplate",
@@ -1138,7 +1216,10 @@
 "C",
 "O"
 ],
-"sim": "aluminum"
+"sim": "aluminum",
+"risco": "baixo",
+"efeitoDesempenho": "Só estético.",
+"protecao": "Alumínio anodizado."
 },
 "midplate": {
 "nome": "Placa de contato (midplate)",
@@ -1180,7 +1261,10 @@
 "C",
 "O"
 ],
-"sim": "aluminum"
+"sim": "aluminum",
+"risco": "baixo",
+"efeitoDesempenho": "Pouco efeito, a não ser que enferruje e solte.",
+"protecao": "Pintura e passivação."
 },
 "x-bracket": {
 "nome": "Suporte de fixação (X-bracket)",
@@ -1221,6 +1305,9 @@
 "Zn",
 "Ni"
 ],
-"sim": null
+"sim": null,
+"risco": "baixo",
+"efeitoDesempenho": "Mola enferrujada perde força e a GPU esquenta mais.",
+"protecao": "Zincagem ou pintura."
 }
 }
