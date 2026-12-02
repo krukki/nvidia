@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela periódica da GPU · GPU por Dentro</title>
+<meta name="description" content="Tabela periódica interativa destacando os elementos químicos usados numa placa de vídeo: onde estão e como reagem com o oxigênio.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header"></header>
+<main>
+  <div class="wrap section" style="padding-top:28px">
+    <span class="eyebrow">Tabela periódica</span>
+    <h1>Os elementos de uma placa de vídeo</h1>
+    <p class="lead">Uma GPU moderna usa mais de 25 elementos químicos. Os destacados em verde aparecem neste site; clique em qualquer um para ver onde ele fica na placa e como reage com o oxigênio.</p>
+    <div class="ptable-wrap"><div class="ptable" id="pt" role="grid" aria-label="Tabela periódica"></div></div>
+    <p class="muted small">Role para o lado no celular para ver a tabela inteira.</p>
+    <div class="pt-detail card" id="detail" aria-live="polite"></div>
+  </div>
+</main>
+<footer class="site-footer"></footer>
+<script type="module" src="js/periodic.js"></script>
+</body>
+</html>

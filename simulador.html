@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de oxidação · GPU por Dentro</title>
+<meta name="description" content="Mude umidade, temperatura, poluição, maresia e tempo e veja a placa de vídeo envelhecer em 3D, com as reações químicas de cada material.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
+</head>
+<body>
+<header class="site-header"></header>
+<main>
+  <div class="wrap" style="padding-top:28px">
+    <span class="eyebrow">Simulador</span>
+    <h1>Como o ambiente envelhece uma placa</h1>
+    <p class="lead">Mude as condições e o tempo e veja os metais da placa oxidarem. Ao lado aparecem as reações químicas que estão acontecendo.</p>
+    <div class="callout warn"><strong>Modelo didático</strong>Os números mostram tendências (o que acelera e o que protege), não uma previsão real. Na vida real a oxidação depende de muitos outros fatores, como a qualidade dos materiais e a ventilação.</div>
+
+    <div class="sim-grid">
+      <div class="card sim-controls">
+        <h3>Cenários prontos</h3>
+        <div class="presets" id="presets"></div>
+        <div class="ctl"><label for="rh">Umidade relativa do ar <b id="rh-v"></b></label><input type="range" id="rh" min="10" max="100" value="55"></div>
+        <div class="ctl"><label for="temp">Temperatura média da placa <b id="temp-v"></b></label><input type="range" id="temp" min="20" max="90" value="45"></div>
+        <div class="ctl"><label for="sulfur">Poluição / enxofre <b id="sulfur-v"></b></label><input type="range" id="sulfur" min="0" max="2" step="1" value="0"></div>
+        <div class="ctl"><label for="salt">Maresia (sal no ar) <b id="salt-v"></b></label><input type="range" id="salt" min="0" max="2" step="1" value="0"></div>
+        <div class="ctl"><label for="years">Tempo <b id="years-v"></b></label><input type="range" id="years" min="0" max="20" step="0.5" value="0"></div>
+        <button class="btn sm" id="play">▶ Animar o tempo</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h3>Modelo 3D</h3>
+        <div class="presets" id="models"></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="inside" checked> Mostrar o interior (sem carenagem e aletas)</label>
+      </div>
+
+      <div>
+        <div class="viewer-box" id="viewer" style="height:min(60vh,560px)">
+          <div class="viewer-hint">arraste para girar · role para zoom</div>
+        </div>
+        <div class="grid cols-2" style="margin-top:16px">
+          <div class="card">
+            <h3>Quanto cada material oxidou</h3>
+            <div class="bars" id="bars"></div>
+            <p class="muted small" id="diag" style="margin-top:14px"></p>
+          </div>
+          <div class="card">
+            <h3>Reações acontecendo</h3>
+            <div class="reactions" id="reactions"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section prose">
+      <h2>Como o simulador calcula</h2>
+      <p>Para cada material, a "quantidade de oxidação" cresce com o tempo, mas cada vez mais devagar (a camada de óxido atrapalha o oxigênio de chegar ao metal). A velocidade é multiplicada por fatores:</p>
+      <ul>
+        <li><b>Temperatura</b>: regra prática de que <b>a cada 10 °C a mais, a reação fica cerca de 2 vezes mais rápida</b>. Moléculas mais quentes se movem mais rápido e colidem com mais energia.</li>
+        <li><b>Umidade</b>: abaixo de ~40% quase nada acontece. Acima de ~60% (a <b>umidade crítica</b>), forma-se uma película invisível de água sobre o metal, que funciona como eletrólito e acelera muito a corrosão.</li>
+        <li><b>Enxofre</b> (poluição, indústrias, algumas borrachas): ataca principalmente cobre e prata, formando sulfetos pretos.</li>
+        <li><b>Sal</b> (maresia): os íons cloreto (Cl⁻) deixam a água mais condutora e quebram a camada protetora do alumínio.</li>
+      </ul>
+      <p>O <b>capacitor eletrolítico</b> segue outra regra: um capacitor de "2000 horas a 105 °C" dura cerca do dobro a cada 10 °C a menos. O simulador considera a placa ligada 6 horas por dia.</p>
+      <div class="eq">p = 1 − e<sup>−k · f<sub>T</sub> · f<sub>UR</sub> · f<sub>S</sub> · f<sub>sal</sub> · t</sup></div>
+      <p class="eq-desc">p: fração oxidada (0 a 1) · k: constante de cada metal · t: tempo em anos</p>
+    </section>
+  </div>
+</main>
+<footer class="site-footer"></footer>
+<script type="module" src="js/simulator.js"></script>
+</body>
+</html>

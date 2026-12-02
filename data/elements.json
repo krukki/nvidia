@@ -1,0 +1,1081 @@
+[
+{
+"n": 1,
+"s": "H",
+"nome": "Hidrogênio",
+"g": 1,
+"p": 1,
+"cat": "Não metal",
+"gpu": {
+"onde": "Na água dentro dos heatpipes e da câmara de vapor; no gás que estufa capacitores.",
+"ox": "Queima formando água: 2 H₂ + O₂ → 2 H₂O.",
+"curio": "O gás hidrogênio gerado dentro de um capacitor eletrolítico velho é o que faz o topo estufar."
+}
+},
+{
+"n": 2,
+"s": "He",
+"nome": "Hélio",
+"g": 18,
+"p": 1,
+"cat": "Gás nobre"
+},
+{
+"n": 3,
+"s": "Li",
+"nome": "Lítio",
+"g": 1,
+"p": 2,
+"cat": "Metal alcalino"
+},
+{
+"n": 4,
+"s": "Be",
+"nome": "Berílio",
+"g": 2,
+"p": 2,
+"cat": "Metal alcalinoterroso"
+},
+{
+"n": 5,
+"s": "B",
+"nome": "Boro",
+"g": 13,
+"p": 2,
+"cat": "Semimetal",
+"gpu": {
+"onde": "Dopante tipo p no silício do chip; nitreto de boro em pads térmicos.",
+"ox": "Forma B₂O₃ em alta temperatura.",
+"curio": "Um átomo de boro para cada milhões de átomos de silício já muda completamente a condutividade."
+}
+},
+{
+"n": 6,
+"s": "C",
+"nome": "Carbono",
+"g": 14,
+"p": 2,
+"cat": "Não metal",
+"gpu": {
+"onde": "Todos os plásticos, resinas, máscara de solda, eletrólitos e polímeros condutores.",
+"ox": "Queima formando CO₂: C + O₂ → CO₂.",
+"curio": "A fibra de vidro do PCB é 'colada' por uma resina epóxi, que é uma longa cadeia de carbono."
+}
+},
+{
+"n": 7,
+"s": "N",
+"nome": "Nitrogênio",
+"g": 15,
+"p": 2,
+"cat": "Não metal"
+},
+{
+"n": 8,
+"s": "O",
+"nome": "Oxigênio",
+"g": 16,
+"p": 2,
+"cat": "Não metal",
+"gpu": {
+"onde": "Em todos os óxidos: SiO₂ do chip, Al₂O₃ dos capacitores, óxidos das pastas térmicas.",
+"ox": "É ele que oxida os outros! Recebe elétrons e vira O²⁻.",
+"curio": "A palavra 'oxidação' vem de oxigênio, mas hoje significa qualquer perda de elétrons, mesmo sem oxigênio."
+}
+},
+{
+"n": 9,
+"s": "F",
+"nome": "Flúor",
+"g": 17,
+"p": 2,
+"cat": "Halogênio"
+},
+{
+"n": 10,
+"s": "Ne",
+"nome": "Neônio",
+"g": 18,
+"p": 2,
+"cat": "Gás nobre"
+},
+{
+"n": 11,
+"s": "Na",
+"nome": "Sódio",
+"g": 1,
+"p": 3,
+"cat": "Metal alcalino"
+},
+{
+"n": 12,
+"s": "Mg",
+"nome": "Magnésio",
+"g": 2,
+"p": 3,
+"cat": "Metal alcalinoterroso"
+},
+{
+"n": 13,
+"s": "Al",
+"nome": "Alumínio",
+"g": 13,
+"p": 3,
+"cat": "Metal pós-transição",
+"gpu": {
+"onde": "Aletas, carenagem, backplate, latas e folhas de capacitores, óxido em pastas e pads.",
+"ox": "4 Al + 3 O₂ → 2 Al₂O₃: forma uma camada protetora (passivação).",
+"curio": "O alumínio é muito reativo, mas parece não enferrujar porque a camada de óxido o protege em segundos."
+}
+},
+{
+"n": 14,
+"s": "Si",
+"nome": "Silício",
+"g": 14,
+"p": 3,
+"cat": "Semimetal",
+"gpu": {
+"onde": "O chip da GPU e das memórias; fibra de vidro (SiO₂) do PCB; silicone de pastas e pads.",
+"ox": "Si + O₂ → SiO₂, um ótimo isolante.",
+"curio": "É obtido da areia (SiO₂) e purificado até 99,9999999% (o chamado 'nove noves')."
+}
+},
+{
+"n": 15,
+"s": "P",
+"nome": "Fósforo",
+"g": 15,
+"p": 3,
+"cat": "Não metal",
+"gpu": {
+"onde": "Dopante tipo n no silício; bronze fosforoso de alguns terminais.",
+"ox": "Forma P₄O₁₀.",
+"curio": "O fósforo tem 5 elétrons de valência, um a mais que o silício, e esse elétron extra fica 'livre' para conduzir."
+}
+},
+{
+"n": 16,
+"s": "S",
+"nome": "Enxofre",
+"g": 16,
+"p": 3,
+"cat": "Não metal",
+"gpu": {
+"onde": "Polímero condutor (PEDOT:PSS) de capacitores; poluição do ar.",
+"ox": "Na atmosfera forma SO₂ e H₂S, que atacam cobre e prata.",
+"curio": "Gases com enxofre perto de indústrias e até borrachas escurecem o cobre e a prata (sulfetação)."
+}
+},
+{
+"n": 17,
+"s": "Cl",
+"nome": "Cloro",
+"g": 17,
+"p": 3,
+"cat": "Halogênio"
+},
+{
+"n": 18,
+"s": "Ar",
+"nome": "Argônio",
+"g": 18,
+"p": 3,
+"cat": "Gás nobre"
+},
+{
+"n": 19,
+"s": "K",
+"nome": "Potássio",
+"g": 1,
+"p": 4,
+"cat": "Metal alcalino"
+},
+{
+"n": 20,
+"s": "Ca",
+"nome": "Cálcio",
+"g": 2,
+"p": 4,
+"cat": "Metal alcalinoterroso"
+},
+{
+"n": 21,
+"s": "Sc",
+"nome": "Escândio",
+"g": 3,
+"p": 4,
+"cat": "Metal de transição"
+},
+{
+"n": 22,
+"s": "Ti",
+"nome": "Titânio",
+"g": 4,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Titanato de bário (BaTiO₃) nos capacitores cerâmicos MLCC.",
+"ox": "Forma TiO₂, muito estável.",
+"curio": "O TiO₂ é o pigmento branco das tintas, protetores solares e pasta de dente."
+}
+},
+{
+"n": 23,
+"s": "V",
+"nome": "Vanádio",
+"g": 5,
+"p": 4,
+"cat": "Metal de transição"
+},
+{
+"n": 24,
+"s": "Cr",
+"nome": "Cromo",
+"g": 6,
+"p": 4,
+"cat": "Metal de transição"
+},
+{
+"n": 25,
+"s": "Mn",
+"nome": "Manganês",
+"g": 7,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Ferrite de manganês-zinco nos indutores.",
+"ox": "Forma vários óxidos (MnO, MnO₂...).",
+"curio": "O manganês tem estados de oxidação de +2 a +7, um dos mais variados da tabela."
+}
+},
+{
+"n": 26,
+"s": "Fe",
+"nome": "Ferro",
+"g": 8,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Aço do bracket e dos parafusos; núcleos dos indutores; eixo das ventoinhas.",
+"ox": "Enferruja: 4 Fe + 3 O₂ + 2x H₂O → 2 Fe₂O₃·xH₂O.",
+"curio": "A ferrugem é porosa e se solta, por isso não protege o ferro como o óxido protege o alumínio."
+}
+},
+{
+"n": 27,
+"s": "Co",
+"nome": "Cobalto",
+"g": 9,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Endurece o ouro dos contatos (ouro duro).",
+"ox": "Forma CoO e Co₃O₄.",
+"curio": "Sem cobalto, o ouro puro seria mole demais e gastaria rápido com o encaixe."
+}
+},
+{
+"n": 28,
+"s": "Ni",
+"nome": "Níquel",
+"g": 10,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Barreira sob o ouro dos contatos, niquelação das bases de cobre, eletrodos dos MLCC.",
+"ox": "Forma uma película fina de NiO que protege.",
+"curio": "O níquel impede que o cobre se misture com o ouro ao longo dos anos."
+}
+},
+{
+"n": 29,
+"s": "Cu",
+"nome": "Cobre",
+"g": 11,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Trilhas do PCB, interconexões dentro dos chips, base do cooler, heatpipes, câmara de vapor e bobinas.",
+"ox": "4 Cu + O₂ → 2 Cu₂O (vermelho) → CuO (preto) → pátina verde Cu₂(OH)₂CO₃.",
+"curio": "É o segundo melhor condutor elétrico entre os metais, só perde para a prata, e é muito mais barato."
+}
+},
+{
+"n": 30,
+"s": "Zn",
+"nome": "Zinco",
+"g": 12,
+"p": 4,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Latão dos terminais; óxido de zinco em pastas térmicas; ferrite; galvanização.",
+"ox": "Forma ZnO, um pó branco.",
+"curio": "O zinco 'se sacrifica' para proteger o ferro: oxida primeiro (proteção catódica)."
+}
+},
+{
+"n": 31,
+"s": "Ga",
+"nome": "Gálio",
+"g": 13,
+"p": 4,
+"cat": "Metal pós-transição",
+"gpu": {
+"onde": "Metal líquido da RTX 5090 FE; semicondutores de GaN em algumas fontes.",
+"ox": "Forma uma película de Ga₂O₃.",
+"curio": "Derrete a 29,8 °C: segurando uma colher de gálio, ela derrete na sua mão."
+}
+},
+{
+"n": 32,
+"s": "Ge",
+"nome": "Germânio",
+"g": 14,
+"p": 4,
+"cat": "Semimetal"
+},
+{
+"n": 33,
+"s": "As",
+"nome": "Arsênio",
+"g": 15,
+"p": 4,
+"cat": "Semimetal",
+"gpu": {
+"onde": "Dopante tipo n em algumas regiões do chip.",
+"ox": "Forma As₂O₃, tóxico.",
+"curio": "Usado em quantidades minúsculas, e preso dentro do cristal de silício."
+}
+},
+{
+"n": 34,
+"s": "Se",
+"nome": "Selênio",
+"g": 16,
+"p": 4,
+"cat": "Não metal"
+},
+{
+"n": 35,
+"s": "Br",
+"nome": "Bromo",
+"g": 17,
+"p": 4,
+"cat": "Halogênio",
+"gpu": {
+"onde": "Retardante de chama na resina do PCB (FR = 'flame retardant').",
+"ox": "—",
+"curio": "Hoje existem placas 'halogen-free' para reduzir o impacto ambiental."
+}
+},
+{
+"n": 36,
+"s": "Kr",
+"nome": "Criptônio",
+"g": 18,
+"p": 4,
+"cat": "Gás nobre"
+},
+{
+"n": 37,
+"s": "Rb",
+"nome": "Rubídio",
+"g": 1,
+"p": 5,
+"cat": "Metal alcalino"
+},
+{
+"n": 38,
+"s": "Sr",
+"nome": "Estrôncio",
+"g": 2,
+"p": 5,
+"cat": "Metal alcalinoterroso"
+},
+{
+"n": 39,
+"s": "Y",
+"nome": "Ítrio",
+"g": 3,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 40,
+"s": "Zr",
+"nome": "Zircônio",
+"g": 4,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 41,
+"s": "Nb",
+"nome": "Nióbio",
+"g": 5,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 42,
+"s": "Mo",
+"nome": "Molibdênio",
+"g": 6,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 43,
+"s": "Tc",
+"nome": "Tecnécio",
+"g": 7,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 44,
+"s": "Ru",
+"nome": "Rutênio",
+"g": 8,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 45,
+"s": "Rh",
+"nome": "Ródio",
+"g": 9,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 46,
+"s": "Pd",
+"nome": "Paládio",
+"g": 10,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 47,
+"s": "Ag",
+"nome": "Prata",
+"g": 11,
+"p": 5,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Solda SAC (3%); pasta térmica premium; terminações de alguns componentes.",
+"ox": "Não oxida fácil com O₂, mas escurece com enxofre: 4 Ag + 2 H₂S + O₂ → 2 Ag₂S + 2 H₂O.",
+"curio": "É o melhor condutor elétrico e térmico de todos os metais."
+}
+},
+{
+"n": 48,
+"s": "Cd",
+"nome": "Cádmio",
+"g": 12,
+"p": 5,
+"cat": "Metal de transição"
+},
+{
+"n": 49,
+"s": "In",
+"nome": "Índio",
+"g": 13,
+"p": 5,
+"cat": "Metal pós-transição",
+"gpu": {
+"onde": "Liga de metal líquido (Galinstan); solda de índio em CPUs.",
+"ox": "Forma In₂O₃.",
+"curio": "O óxido de índio-estanho (ITO) é o condutor transparente das telas touch."
+}
+},
+{
+"n": 50,
+"s": "Sn",
+"nome": "Estanho",
+"g": 14,
+"p": 5,
+"cat": "Metal pós-transição",
+"gpu": {
+"onde": "Solda (≈96% na liga SAC); acabamento de terminais.",
+"ox": "Forma SnO₂, isolante. Também cria 'whiskers' sem precisar reagir com nada.",
+"curio": "Abaixo de 13 °C o estanho pode virar pó cinza ('peste do estanho'), mas a prata e o cobre da liga ajudam a evitar isso."
+}
+},
+{
+"n": 51,
+"s": "Sb",
+"nome": "Antimônio",
+"g": 15,
+"p": 5,
+"cat": "Semimetal"
+},
+{
+"n": 52,
+"s": "Te",
+"nome": "Telúrio",
+"g": 16,
+"p": 5,
+"cat": "Semimetal"
+},
+{
+"n": 53,
+"s": "I",
+"nome": "Iodo",
+"g": 17,
+"p": 5,
+"cat": "Halogênio"
+},
+{
+"n": 54,
+"s": "Xe",
+"nome": "Xenônio",
+"g": 18,
+"p": 5,
+"cat": "Gás nobre"
+},
+{
+"n": 55,
+"s": "Cs",
+"nome": "Césio",
+"g": 1,
+"p": 6,
+"cat": "Metal alcalino"
+},
+{
+"n": 56,
+"s": "Ba",
+"nome": "Bário",
+"g": 2,
+"p": 6,
+"cat": "Metal alcalinoterroso",
+"gpu": {
+"onde": "Titanato de bário (BaTiO₃) nos capacitores cerâmicos.",
+"ox": "Muito reativo, por isso só existe na forma de compostos.",
+"curio": "O BaTiO₃ guarda muita carga elétrica por ter constante dielétrica altíssima."
+}
+},
+{
+"n": 57,
+"s": "La",
+"nome": "Lantânio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 58,
+"s": "Ce",
+"nome": "Cério",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 59,
+"s": "Pr",
+"nome": "Praseodímio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 60,
+"s": "Nd",
+"nome": "Neodímio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo",
+"gpu": {
+"onde": "Ímãs de neodímio-ferro-boro dos motores de algumas ventoinhas.",
+"ox": "Oxida fácil; por isso os ímãs são niquelados.",
+"curio": "É uma 'terra rara', o ímã permanente mais forte que existe."
+}
+},
+{
+"n": 61,
+"s": "Pm",
+"nome": "Promécio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 62,
+"s": "Sm",
+"nome": "Samário",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 63,
+"s": "Eu",
+"nome": "Európio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 64,
+"s": "Gd",
+"nome": "Gadolínio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 65,
+"s": "Tb",
+"nome": "Térbio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 66,
+"s": "Dy",
+"nome": "Disprósio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 67,
+"s": "Ho",
+"nome": "Hólmio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 68,
+"s": "Er",
+"nome": "Érbio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 69,
+"s": "Tm",
+"nome": "Túlio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 70,
+"s": "Yb",
+"nome": "Itérbio",
+"g": 0,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 71,
+"s": "Lu",
+"nome": "Lutécio",
+"g": 3,
+"p": 6,
+"cat": "Lantanídeo"
+},
+{
+"n": 72,
+"s": "Hf",
+"nome": "Háfnio",
+"g": 4,
+"p": 6,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Óxido de háfnio (HfO₂) como isolante dos transistores modernos.",
+"ox": "Forma HfO₂ estável.",
+"curio": "Substituiu o SiO₂ porque permite isolantes mais finos sem 'vazar' corrente."
+}
+},
+{
+"n": 73,
+"s": "Ta",
+"nome": "Tântalo",
+"g": 5,
+"p": 6,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Capacitores de tântalo (dielétrico Ta₂O₅).",
+"ox": "Forma Ta₂O₅, muito estável.",
+"curio": "Parte do tântalo do mundo vem de minerais chamados 'minerais de conflito', por isso a indústria rastreia sua origem."
+}
+},
+{
+"n": 74,
+"s": "W",
+"nome": "Tungstênio",
+"g": 6,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 75,
+"s": "Re",
+"nome": "Rênio",
+"g": 7,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 76,
+"s": "Os",
+"nome": "Ósmio",
+"g": 8,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 77,
+"s": "Ir",
+"nome": "Irídio",
+"g": 9,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 78,
+"s": "Pt",
+"nome": "Platina",
+"g": 10,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 79,
+"s": "Au",
+"nome": "Ouro",
+"g": 11,
+"p": 6,
+"cat": "Metal de transição",
+"gpu": {
+"onde": "Contatos PCIe, SLI, saídas de vídeo; fios internos de alguns chips.",
+"ox": "Praticamente não oxida (metal nobre).",
+"curio": "Uma placa de vídeo tem poucos centésimos de grama de ouro, mas reciclar milhões delas vale a pena."
+}
+},
+{
+"n": 80,
+"s": "Hg",
+"nome": "Mercúrio",
+"g": 12,
+"p": 6,
+"cat": "Metal de transição"
+},
+{
+"n": 81,
+"s": "Tl",
+"nome": "Tálio",
+"g": 13,
+"p": 6,
+"cat": "Metal pós-transição"
+},
+{
+"n": 82,
+"s": "Pb",
+"nome": "Chumbo",
+"g": 14,
+"p": 6,
+"cat": "Metal pós-transição",
+"gpu": {
+"onde": "Solda de placas antigas (antes de 2006).",
+"ox": "Forma PbO.",
+"curio": "Foi banido pela diretiva europeia RoHS por ser tóxico, o que levou às soldas sem chumbo."
+}
+},
+{
+"n": 83,
+"s": "Bi",
+"nome": "Bismuto",
+"g": 15,
+"p": 6,
+"cat": "Metal pós-transição"
+},
+{
+"n": 84,
+"s": "Po",
+"nome": "Polônio",
+"g": 16,
+"p": 6,
+"cat": "Metal pós-transição"
+},
+{
+"n": 85,
+"s": "At",
+"nome": "Astato",
+"g": 17,
+"p": 6,
+"cat": "Halogênio"
+},
+{
+"n": 86,
+"s": "Rn",
+"nome": "Radônio",
+"g": 18,
+"p": 6,
+"cat": "Gás nobre"
+},
+{
+"n": 87,
+"s": "Fr",
+"nome": "Frâncio",
+"g": 1,
+"p": 7,
+"cat": "Metal alcalino"
+},
+{
+"n": 88,
+"s": "Ra",
+"nome": "Rádio",
+"g": 2,
+"p": 7,
+"cat": "Metal alcalinoterroso"
+},
+{
+"n": 89,
+"s": "Ac",
+"nome": "Actínio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 90,
+"s": "Th",
+"nome": "Tório",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 91,
+"s": "Pa",
+"nome": "Protactínio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 92,
+"s": "U",
+"nome": "Urânio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 93,
+"s": "Np",
+"nome": "Netúnio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 94,
+"s": "Pu",
+"nome": "Plutônio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 95,
+"s": "Am",
+"nome": "Amerício",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 96,
+"s": "Cm",
+"nome": "Cúrio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 97,
+"s": "Bk",
+"nome": "Berquélio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 98,
+"s": "Cf",
+"nome": "Califórnio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 99,
+"s": "Es",
+"nome": "Einstênio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 100,
+"s": "Fm",
+"nome": "Férmio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 101,
+"s": "Md",
+"nome": "Mendelévio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 102,
+"s": "No",
+"nome": "Nobélio",
+"g": 0,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 103,
+"s": "Lr",
+"nome": "Laurêncio",
+"g": 3,
+"p": 7,
+"cat": "Actinídeo"
+},
+{
+"n": 104,
+"s": "Rf",
+"nome": "Rutherfórdio",
+"g": 4,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 105,
+"s": "Db",
+"nome": "Dúbnio",
+"g": 5,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 106,
+"s": "Sg",
+"nome": "Seabórgio",
+"g": 6,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 107,
+"s": "Bh",
+"nome": "Bóhrio",
+"g": 7,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 108,
+"s": "Hs",
+"nome": "Hássio",
+"g": 8,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 109,
+"s": "Mt",
+"nome": "Meitnério",
+"g": 9,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 110,
+"s": "Ds",
+"nome": "Darmstádtio",
+"g": 10,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 111,
+"s": "Rg",
+"nome": "Roentgênio",
+"g": 11,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 112,
+"s": "Cn",
+"nome": "Copernício",
+"g": 12,
+"p": 7,
+"cat": "Metal de transição"
+},
+{
+"n": 113,
+"s": "Nh",
+"nome": "Nihônio",
+"g": 13,
+"p": 7,
+"cat": "Metal pós-transição"
+},
+{
+"n": 114,
+"s": "Fl",
+"nome": "Fleróvio",
+"g": 14,
+"p": 7,
+"cat": "Metal pós-transição"
+},
+{
+"n": 115,
+"s": "Mc",
+"nome": "Moscóvio",
+"g": 15,
+"p": 7,
+"cat": "Metal pós-transição"
+},
+{
+"n": 116,
+"s": "Lv",
+"nome": "Livermório",
+"g": 16,
+"p": 7,
+"cat": "Metal pós-transição"
+},
+{
+"n": 117,
+"s": "Ts",
+"nome": "Tenesso",
+"g": 17,
+"p": 7,
+"cat": "Halogênio"
+},
+{
+"n": 118,
+"s": "Og",
+"nome": "Oganessônio",
+"g": 18,
+"p": 7,
+"cat": "Gás nobre"
+}
+]

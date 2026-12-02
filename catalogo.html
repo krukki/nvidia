@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo de placas GeForce · GPU por Dentro</title>
+<meta name="description" content="Todas as placas GeForce de desktop, da GeForce 256 (1999) à RTX 50: núcleos, memória, barramento, consumo e arquitetura.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header"></header>
+<main>
+  <div class="wrap section" style="padding-top:28px">
+    <span class="eyebrow">Catálogo</span>
+    <h1>Todas as GeForce de desktop</h1>
+    <p class="lead">Da GeForce 256 (1999) até a RTX 50. Clique numa placa para ver o modelo 3D que a representa.</p>
+
+    <div class="filters" role="search">
+      <label class="sr-only" for="q">Buscar placa</label>
+      <input type="search" id="q" placeholder="Buscar: 1080, RTX 40, Titan…">
+      <label class="sr-only" for="f-arq">Arquitetura</label>
+      <select id="f-arq"><option value="">Todas as arquiteturas</option></select>
+      <label class="sr-only" for="f-mem">Tipo de memória</label>
+      <select id="f-mem"><option value="">Toda memória</option></select>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data" id="tbl">
+        <thead><tr>
+          <th data-k="nome">Placa</th>
+          <th data-k="arq">Arquitetura</th>
+          <th data-k="ano" class="num">Ano</th>
+          <th data-k="nm" class="num">Processo</th>
+          <th data-k="nucleos" class="num">Núcleos*</th>
+          <th data-k="mem" class="num">Memória</th>
+          <th data-k="bits" class="num">Barramento</th>
+          <th data-k="tdp" class="num">TDP</th>
+          <th data-k="interface">Interface</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="muted small" style="margin-top:12px">* Até 2007 (arquitetura Curie) a coluna mostra <b>pipelines de pixel</b>; a partir da Tesla, <b>núcleos CUDA</b>. As duas unidades não são comparáveis. Placas com 2 GPUs mostram valores somados. TDP "—" = não divulgado na época. Valores compilados de fontes públicas e podem conter erros (veja <a href="sobre.html">Fontes e limitações</a>).</p>
+  </div>
+</main>
+<footer class="site-footer"></footer>
+<script type="module" src="js/catalog.js"></script>
+</body>
+</html>
