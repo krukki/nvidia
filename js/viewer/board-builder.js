@@ -2,7 +2,7 @@
 // Unidades: centímetros. Eixos: x = comprimento (bracket em x=0), y = altura
 // (contatos PCIe embaixo), z = espessura (cooler para +z, backplate para −z).
 import * as THREE from 'three';
-import { pcbTextures, chipTexture, ventAlpha, shroudLabel, rng } from './textures.js';
+import { pcbTextures, chipTexture, ventAlpha, rng, geforceLabel, nvidiaLogo, fanCapTexture } from './textures.js';
 
 const T = 0.16, ZF = T / 2, ZB = -T / 2;
 export const EXPLODE_SCALE = 5.5;
@@ -457,11 +457,14 @@ export function buildBoard(cfg, lib) {
   const nickel = ['flow', 'flow2', 'fe-dual'].includes(cool.type) || (cool.type === 'blower' && cool.metal);
   const cuKey = nickel ? 'copperNickel' : 'copper';
 
+  let _capTex = null;
   const axialFan = (x, y, z, r, back = false, frame = false) => {
     const g = new THREE.Group();
     const bl = M('fanBlade', 'fan', 'ds', { side: THREE.DoubleSide });
     g.add(cylZ(r * 0.32, 0.55, bl, 0, 0, 0, 28));
-    const cap = cylZ(r * 0.3, 0.02, M('plasticGrey', 'fan', 'cap'), 0, 0, 0.28, 28); g.add(cap);
+    _capTex ||= fanCapTexture();
+    const capFace = new THREE.MeshBasicMaterial({ map: _capTex });
+    const cap = mesh(new THREE.CircleGeometry(r * 0.3, 32), capFace, 0, 0, 0.281); g.add(cap);
     const n = r > 4.6 ? 11 : r > 3 ? 9 : 7;
     const bladeGeo = fanBladeGeometry(r * 0.3, r * 0.97, (Math.PI * 2 / n) * 0.95);
     for (let i = 0; i < n; i++) {
@@ -549,11 +552,12 @@ export function buildBoard(cfg, lib) {
     add('shroud', box(x1 - x0, 0.12, hz, mat, (x0 + x1) / 2, yb - 0.06, zLow + hz / 2));
     add('shroud', box(x1 - x0, 0.12, hz, mat, (x0 + x1) / 2, ya + 0.06, zLow + hz / 2));
     add('shroud', box(0.12, yb - ya, hz, mat, x1 - 0.06, (ya + yb) / 2, zLow + hz / 2));
-    // nome genérico do modelo na lateral superior
-    const name = cfg.nome.replace(/\s*\(.*\)/, '').replace(/Founders Edition/, '').trim().toUpperCase();
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(9, (x1 - x0) * 0.5), 1.1), new THREE.MeshBasicMaterial({ map: shroudLabel(name), transparent: true, depthWrite: false }));
-    lab.position.set(x0 + (x1 - x0) * 0.55, yb + 0.002, zLow + hz * 0.55);
-    lab.rotation.x = -Math.PI / 2; // voltado para cima, legível visto de cima/frente
+    // letreiro GEFORCE + modelo na borda superior (como nas placas reais)
+    const suffix = cfg.id.startsWith('era') ? '' : cfg.nome.replace(/\s*\(.*\)/, '').replace('Founders Edition', '').trim().toUpperCase();
+    const labW = Math.min(12, (x1 - x0) * 0.62);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(labW, labW / 8), new THREE.MeshBasicMaterial({ map: geforceLabel(suffix), transparent: true, depthWrite: false }));
+    lab.position.set(x0 + (x1 - x0) * 0.55, yb + 0.002, zLow + hz * 0.5);
+    lab.rotation.x = -Math.PI / 2; // voltado para cima
     add('shroud', lab);
     if (opts.back) {
       // placa traseira do cooler com furo para a ventoinha de trás
@@ -653,6 +657,11 @@ export function buildBoard(cfg, lib) {
     const x0 = 0.15;
     const z = vr.back ? ZB - 0.3 : ZB - 0.2;
     add('backplate', box(x1 - x0, y0 + H - (split ? 0 : y0) - 0.1, 0.1, M('aluminumDark', 'backplate'), (x0 + x1) / 2, ((split ? 0 : y0) + y0 + H) / 2, z));
+    // logo da NVIDIA no backplate (visível na câmera "Verso")
+    const lw = Math.min(10, (x1 - x0) * 0.55);
+    const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 188 / 1024), new THREE.MeshBasicMaterial({ map: nvidiaLogo(), transparent: true, depthWrite: false }));
+    logo.position.set((x0 + x1) / 2, y0 + H * 0.5, z - 0.052); logo.rotation.y = Math.PI;
+    add('backplate', logo);
   }
 
   // ---------------- âncoras para rótulos ----------------

@@ -24,8 +24,8 @@
       <ol>
         <li><b>Os modelos 3D são representativos.</b> Cada modelo segue o projeto de referência da época (Founders Edition, quando existe) com proporções aproximadas. Placas de outros fabricantes (ASUS, MSI, Gigabyte, Zotac...) têm PCBs e coolers diferentes. A quantidade de chips de memória, de fases de VRM e os conectores seguem a placa real; posições exatas de componentes pequenos, não.</li>
         <li><b>Gerações antigas usam modelos "de época".</b> As placas de 1999 a 2015 são representadas por dois modelos típicos (era AGP e início do PCIe). Da série GTX 10 em diante há modelos específicos por faixa de placa.</li>
-        <li><b>Especificações podem conter erros.</b> Os dados foram compilados a partir de fontes públicas e não puderam ser conferidos um por um. Ficaram de fora GPUs de notebook, versões OEM, edições regionais e algumas variantes de memória. Lançamentos muito recentes podem não constar. Se encontrar um erro, ele pode ser corrigido direto no arquivo <code>data/gpus.json</code>.</li>
-        <li><b>Sem fotos nem logotipos oficiais.</b> Por direitos autorais, todas as texturas são desenhadas por código, e as marcações nos chips são inventadas. Os nomes dos produtos aparecem só para identificá-los.</li>
+        <li><b>Especificações podem conter pequenas diferenças.</b> Os dados foram conferidos com a Wikipedia, mas muitas placas tiveram várias versões (com mais memória, outro processo de fabricação ou outro consumo), e aqui aparece só uma delas. Ficaram de fora GPUs de notebook, versões OEM, edições regionais e algumas variantes de memória. Lançamentos muito recentes podem não constar. Se encontrar um erro, ele pode ser corrigido direto no arquivo <code>data/gpus.json</code>.</li>
+        <li><b>Logotipos usados com fins educacionais.</b> Os logos da NVIDIA e da GeForce (obtidos no Wikimedia Commons) aparecem porque este é um trabalho escolar, apresentado em sala de aula. As demais texturas são desenhadas por código, e as marcações nos chips são inventadas. Se o site for usado fora da escola, vale remover os logos (pasta <code>assets/logos</code>).</li>
         <li><b>O simulador de oxidação é qualitativo.</b> Ele mostra tendências corretas (calor, umidade, sal e enxofre aceleram; ar seco protege), mas os números não são previsões reais.</li>
         <li><b>A química foi simplificada</b> para o nível do ensino médio. Algumas reações de corrosão reais envolvem várias etapas intermediárias.</li>
         <li><b>O site precisa de WebGL</b> para os modelos 3D. Em celulares mais simples o 3D pode ficar lento; os textos funcionam sem ele.</li>
@@ -36,7 +36,8 @@
     <section>
       <h2>Fontes</h2>
       <ul>
-        <li>Especificações: <a href="https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units" rel="noopener">Wikipedia, List of Nvidia graphics processing units</a> e <a href="https://www.techpowerup.com/gpu-specs/" rel="noopener">TechPowerUp GPU Database</a>.</li>
+        <li>Especificações: conferidas automaticamente com a <a href="https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units" rel="noopener">Wikipedia, List of Nvidia graphics processing units</a> (dezembro de 2026). 183 das 191 placas foram encontradas e 19 valores foram corrigidos. As 8 restantes são variantes de memória que a Wikipedia lista junto com o modelo principal. Referência complementar: <a href="https://www.techpowerup.com/gpu-specs/" rel="noopener">TechPowerUp GPU Database</a>.</li>
+        <li>Logotipos NVIDIA e GeForce: <a href="https://commons.wikimedia.org/wiki/File:NVIDIA_logo.svg" rel="noopener">Wikimedia Commons</a>.</li>
         <li>Potenciais padrão de redução e condutividades térmicas: valores de tabelas de química geral (arredondados).</li>
         <li>Regra de vida útil de capacitores eletrolíticos ("dobra a cada 10 °C"): folhas de dados de fabricantes de capacitores.</li>
         <li>Diretiva RoHS (2002/95/CE, em vigor desde 2006): restrição de chumbo em eletrônicos.</li>
@@ -66,7 +67,7 @@
       </ul>
     </section>
 
-    <div class="callout warn"><strong>Aviso</strong>Este site não tem nenhuma relação com a NVIDIA Corporation. NVIDIA, GeForce, RTX, GTX, Titan, SLI e NVLink são marcas registradas da NVIDIA Corporation. Abrir ou modificar uma placa de vídeo pode anular a garantia e causar danos; faça isso por sua conta e risco.</div>
+    <div class="callout warn"><strong>Aviso</strong>Este é um trabalho escolar sem nenhuma relação com a NVIDIA Corporation. NVIDIA, GeForce, RTX, GTX, Titan, SLI, NVLink e os respectivos logotipos são marcas registradas da NVIDIA Corporation, usadas aqui só com fins educacionais. Abrir ou modificar uma placa de vídeo pode anular a garantia e causar danos; faça isso por sua conta e risco.</div>
   </div>
 </main>
 <footer class="site-footer"></footer>

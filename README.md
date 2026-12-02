@@ -27,10 +27,9 @@ python3 -m http.server 8000
 
 ## Publicar no GitHub Pages
 
-1. Faça o merge deste branch na `main`.
-2. No GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. O workflow `.github/workflows/pages.yml` valida os dados e publica o site a cada push na `main`.
-4. O endereço será `https://<usuário>.github.io/<repositório>/`.
+O site é publicado direto da branch `main`: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**. Cada push na `main` atualiza o site em `https://krukki.github.io/nvidia/` em cerca de 1 minuto.
+
+O workflow `.github/workflows/pages.yml` só confere os arquivos de `data/` a cada mudança.
 
 ## Como editar o conteúdo
 
@@ -64,4 +63,5 @@ Sem etapa de build: HTML, CSS e JavaScript puros (módulos ES).
 ## Licenças
 
 - three.js: MIT (`vendor/three/LICENSE`).
-- Texturas: todas geradas por código, sem fotos nem logotipos de terceiros.
+- Texturas: geradas por código.
+- Logotipos NVIDIA e GeForce (`assets/logos/`, do Wikimedia Commons): marcas da NVIDIA Corporation, usadas apenas porque este é um trabalho escolar. Remova a pasta se o site for usado fora desse contexto.
