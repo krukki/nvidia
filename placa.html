@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/"}}</script>
 </head>
 <body>
@@ -24,6 +24,19 @@
     <div id="from-gpu" class="notice" hidden style="margin-bottom:12px"></div>
     <div id="pin-banner" class="callout" hidden></div>
 
+    <div class="mode-bar" role="toolbar" aria-label="Modos de visualização">
+      <button class="mode-btn" id="m-power" aria-pressed="false" title="Mostra a energia indo do conector até a GPU"><span aria-hidden="true">⚡</span> Energia</button>
+      <button class="mode-btn" id="m-heat" aria-pressed="false" title="Mostra o calor saindo da GPU até o ar"><span aria-hidden="true">🔥</span> Calor</button>
+      <button class="mode-btn risk" id="m-risk" aria-pressed="false" title="Pinta as partes que mais sofrem com a oxidação"><span aria-hidden="true">⚠</span> Partes vulneráveis</button>
+      <button class="mode-btn" id="m-age" aria-pressed="false" title="Envelhece a placa ao longo dos anos"><span aria-hidden="true">⏳</span> Envelhecer</button>
+    </div>
+    <div class="mode-panel" id="age-panel" hidden>
+      <label for="years">Anos de uso <b id="years-v">nova</b></label>
+      <input type="range" id="years" min="0" max="20" step="0.5" value="0">
+      <select id="env" aria-label="Ambiente"></select>
+      <span class="small muted" id="age-info"></span>
+    </div>
+    <div class="mode-legend" id="mode-legend" hidden></div>
     <div class="viewer-page">
       <div class="viewer-box" id="viewer">
         <div class="viewer-hint">arraste para girar · role para zoom · clique numa peça</div>
@@ -64,22 +77,6 @@
             <label><input type="checkbox" id="spin" checked> Ventoinhas girando</label>
             <div class="legend" id="legend" hidden></div>
             <hr>
-            <label for="flow" class="tb-label">Mostrar fluxo</label>
-            <select id="flow" class="tb-select">
-              <option value="none">Nenhum</option><option value="power">Energia (12 V → GPU)</option>
-              <option value="heat">Calor (GPU → ar)</option><option value="both">Energia e calor</option>
-            </select>
-            <div class="legend" id="flow-legend" hidden></div>
-            <label><input type="checkbox" id="risk"> Partes vulneráveis à oxidação</label>
-            <div class="legend" id="risk-legend" hidden><div><i style="background:#ff2a2a"></i>Risco alto: afeta o desempenho</div><div><i style="background:#ff9a1a"></i>Risco médio</div></div>
-            <hr>
-            <div class="range-row">
-              <span><label for="years" style="margin:0">Envelhecimento</label><b id="years-v">nova</b></span>
-              <input type="range" id="years" min="0" max="20" step="0.5" value="0">
-            </div>
-            <select id="env" class="tb-select" aria-label="Ambiente"></select>
-            <p class="small muted" id="age-info" style="margin:6px 0 0"></p>
-            <hr>
             <label><input type="checkbox" id="lowq"> Qualidade baixa (PC fraco)</label>
             <hr>
             <div class="cam-btns"><span class="muted small">Câmera:</span>
@@ -106,6 +103,6 @@
   </div>
 </main>
 <footer class="site-footer"></footer>
-<script type="module" src="js/placa.js"></script>
+<script type="module" src="js/placa.js?v=6"></script>
 </body>
 </html>

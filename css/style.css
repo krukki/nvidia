@@ -315,3 +315,21 @@ a.hero-3d:hover { border-color: var(--accent); }
 table.data.vuln td { white-space: normal; vertical-align: top; min-width: 120px; }
 table.data.vuln td:nth-child(3) { min-width: 240px; }
 table.data.vuln tbody tr { cursor: default; }
+
+/* barra de modos acima do 3D */
+.mode-bar { display: flex; gap: 8px; margin: 0 0 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.mode-btn { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line-2);
+  background: var(--panel); color: var(--text); font: 600 .95rem var(--sans); cursor: pointer; white-space: nowrap; }
+.mode-btn span { font-size: 1.1rem; }
+.mode-btn:hover { border-color: var(--accent); }
+.mode-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mode-btn.risk[aria-pressed="true"] { background: #ff3b3b; border-color: #ff3b3b; color: #fff; }
+.mode-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
+.mode-panel[hidden], .mode-legend[hidden] { display: none; }
+.mode-panel label { font-size: .9rem; white-space: nowrap; }
+.mode-panel label b { font-family: var(--mono); color: var(--accent); font-weight: 500; margin-left: 6px; }
+.mode-panel input[type="range"] { flex: 1 1 200px; width: auto; }
+.mode-panel select { padding: 6px 10px; font-size: .88rem; }
+.mode-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: -2px 0 10px; font-size: .84rem; color: var(--muted); }
+.mode-legend div { display: flex; align-items: center; gap: 7px; }
+.mode-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
