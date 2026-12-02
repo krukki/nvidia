@@ -76,21 +76,55 @@ const FLOW_LEG = {
   power: '<div><i style="background:#5cc8ff"></i>12 V chegando</div><div><i style="background:#ffe14d"></i>~1 V na GPU</div>',
   heat: '<div><i style="background:#ffb02e"></i>Calor saindo do chip</div><div><i style="background:#ff2a1a"></i>Calor indo para o ar</div>',
 };
-function setFlowUI(mode) {
-  $('#flow').value = mode; viewer?.setFlow(mode);
-  const lg = $('#flow-legend'); lg.hidden = mode === 'none';
-  lg.innerHTML = mode === 'both' ? FLOW_LEG.power + FLOW_LEG.heat : FLOW_LEG[mode] || '';
+let flowMode = 'none', riskOn = false;
+const RISK_LEG = '<div><i style="background:#ff2a2a"></i>Risco alto: a oxidação afeta o desempenho</div><div><i style="background:#ff9a1a"></i>Risco médio</div>';
+function updateLegend() {
+  const parts = [];
+  if (flowMode === 'power' || flowMode === 'both') parts.push(FLOW_LEG.power);
+  if (flowMode === 'heat' || flowMode === 'both') parts.push(FLOW_LEG.heat);
+  if (riskOn) parts.push(RISK_LEG);
+  const lg = $('#mode-legend'); lg.innerHTML = parts.join(''); lg.hidden = !parts.length;
 }
-function setRiskUI(on) { $('#risk').checked = on; $('#risk-legend').hidden = !on; viewer?.setRiskView(on ? riskByComp : null); }
-$('#flow').addEventListener('change', e => setFlowUI(e.target.value));
-$('#risk').addEventListener('change', e => setRiskUI(e.target.checked));
+function setFlowUI(mode) {
+  flowMode = mode; viewer?.setFlow(mode);
+  $('#m-power').setAttribute('aria-pressed', mode === 'power' || mode === 'both');
+  $('#m-heat').setAttribute('aria-pressed', mode === 'heat' || mode === 'both');
+  updateLegend();
+}
+function setRiskUI(on) {
+  riskOn = on; viewer?.setRiskView(on ? riskByComp : null);
+  $('#m-risk').setAttribute('aria-pressed', on); updateLegend();
+}
+// fora do tour, os botões também escondem as peças que atrapalham a visão
+function applyModeVisibility() {
+  if (touring || !viewer) return;
+  const hide = new Set();
+  if (riskOn) ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'coldplate', 'vapor-chamber', 'midplate', 'thermal-pad'].forEach(c => hide.add(c));
+  else if (flowMode !== 'none') ['shroud', 'fan', 'blower-fan'].forEach(c => hide.add(c));
+  viewer.setHidden(hide);
+}
+function toggleFlow(kind) {
+  const p = flowMode === 'power' || flowMode === 'both', h = flowMode === 'heat' || flowMode === 'both';
+  const np = kind === 'power' ? !p : p, nh = kind === 'heat' ? !h : h;
+  setFlowUI(np && nh ? 'both' : np ? 'power' : nh ? 'heat' : 'none');
+  applyModeVisibility();
+  if (flowMode !== 'none') viewer?.view('frente', true, { centered: true });
+}
+$('#m-power').addEventListener('click', () => toggleFlow('power'));
+$('#m-heat').addEventListener('click', () => toggleFlow('heat'));
+$('#m-risk').addEventListener('click', () => { setRiskUI(!riskOn); applyModeVisibility(); if (riskOn) viewer?.view('frente', true, { centered: true }); });
+$('#m-age').addEventListener('click', () => {
+  const open = $('#age-panel').hidden;
+  $('#age-panel').hidden = !open; $('#m-age').setAttribute('aria-pressed', open);
+  if (open && !+$('#years').value) setAge(10); else if (!open) setAge(0);
+});
 $('#env').innerHTML = PRESETS.map((p, i) => `<option value="${i}"${i === 2 ? ' selected' : ''}>${esc(p.nome)}</option>`).join('');
 function setAge(years) {
   $('#years').value = years;
   $('#years-v').textContent = years ? `${String(+(+years).toFixed(1)).replace('.', ',')} ${years == 1 ? 'ano' : 'anos'}` : 'nova';
   if (!viewer) return;
   const { active } = applyToViewer(viewer, PRESETS[+$('#env').value], +years);
-  $('#age-info').innerHTML = years > 0 && active.length ? active.slice(0, 3).map(a => `<span class="mono">${esc(a.eq)}</span>`).join('<br>') : '';
+  $('#age-info').innerHTML = years > 0 && active.length ? active.slice(0, 2).map(a => `<span class="mono">${esc(a.eq)}</span>`).join(' · ') : '';
 }
 $('#years').addEventListener('input', e => setAge(+e.target.value));
 $('#env').addEventListener('change', () => setAge(+$('#years').value));
@@ -129,7 +163,7 @@ function showModel(id, push = false) {
   $('#vt-name').textContent = m.nome; $('#vt-ex').textContent = a.nome + ' · ' + a.processo;
   document.title = `${m.nome} em 3D · GPU por Dentro`;
 
-  if (viewer) { viewer.setModel(m); if (+$('#years').value) setAge(+$('#years').value); }
+  if (viewer) { viewer.setModel(m); if (+$('#years').value) setAge(+$('#years').value); applyModeVisibility(); }
   autoView = true;
   if (viewer && viewer.explode > 0) { autoView = false; viewer.view('camadas', false); }
   const present = new Set(viewer ? viewer.componentsPresent() : Object.keys(comps));
@@ -292,6 +326,7 @@ function tourStop() {
   viewer.setHidden(new Set());
   viewer.setExplode(0); $('#explode').value = 0; $('#explode-v').textContent = '0%';
   cancelAnimationFrame(ageAnim); setAge(0); setFlowUI('none'); setRiskUI(false);
+  $('#age-panel').hidden = true; $('#m-age').setAttribute('aria-pressed', 'false');
   viewer.select(null); viewer.view('frente');
 }
 function tourAuto(on) {
@@ -323,4 +358,6 @@ if (!start && params.get('gpu')) { const g = gpus.find(x => x.nome === params.ge
 showModel(start || 'rtx3060');
 const peca = params.get('peca');
 if (peca && comps[peca]) viewer ? viewer.select(peca) : showComponent(peca);
-if (params.get('risco') === '1' && viewer) { setRiskUI(true); viewer.setLayerVisible('cooler', false); document.querySelector('[data-layer="cooler"]').checked = false; }
+if (params.get('risco') === '1' && viewer) { setRiskUI(true); applyModeVisibility(); viewer.view('frente', false, { centered: true }); }
+const fl = params.get('fluxo');
+if (fl && ['power', 'heat', 'both'].includes(fl) && viewer) { setFlowUI(fl); applyModeVisibility(); viewer.view('frente', false, { centered: true }); }
