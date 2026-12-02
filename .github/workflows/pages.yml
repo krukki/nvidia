@@ -1,36 +1,21 @@
-name: Publicar no GitHub Pages
+name: Validar dados
 
+# O site é publicado pelo próprio GitHub Pages (Settings → Pages → Deploy from a
+# branch: main / root). Este workflow só confere se os arquivos de data/ estão
+# consistentes a cada mudança.
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  deploy:
+  validar:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Validar dados
         run: node scripts/validate-data.mjs
-      - name: Montar pasta do site
-        run: |
-          mkdir _site
-          cp -r index.html catalogo.html placa.html quimica.html simulador.html tabela.html sobre.html 404.html favicon.svg .nojekyll assets css js data vendor _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
