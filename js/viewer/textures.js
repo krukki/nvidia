@@ -46,7 +46,7 @@ export function makeNoiseField(size = 128, seed = 7) {
 // ---------- PCB ----------
 // layout: lista de retângulos {x,y,w,h,label} em cm (coordenadas do PCB)
 export function pcbTextures(lenCm, hCm, color, layout, seed = 3) {
-  const ppc = 40 * TEX_SCALE; // pixels por cm
+  const ppc = 60 * TEX_SCALE; // pixels por cm
   const W = lenCm * ppc, H = hCm * ppc;
   const [c, g] = canvas(W, H);
   const [b, gb] = canvas(W, H); // bump (relevo)
@@ -78,8 +78,8 @@ export function pcbTextures(lenCm, hCm, color, layout, seed = 3) {
     }
   };
   g.lineCap = gb.lineCap = 'round'; g.lineJoin = gb.lineJoin = 'round';
-  traces(260, 1.4 * TEX_SCALE + 0.4);
-  traces(40, 4 * TEX_SCALE);
+  traces(420, 1.6 * TEX_SCALE + 0.4);
+  traces(60, 5 * TEX_SCALE);
 
   // feixes paralelos (barramento de memória) saindo do centro
   for (let k = 0; k < 6; k++) {
@@ -106,7 +106,7 @@ export function pcbTextures(lenCm, hCm, color, layout, seed = 3) {
   // serigrafia: contornos e códigos dos componentes
   g.strokeStyle = 'rgba(235,235,225,0.85)'; g.fillStyle = 'rgba(235,235,225,0.85)';
   g.lineWidth = Math.max(1, 1.2 * TEX_SCALE);
-  g.font = `${Math.round(9 * TEX_SCALE + 3)}px monospace`;
+  g.font = `${Math.round(8 * TEX_SCALE + 2)}px monospace`;
   let cnt = { C: 100, R: 10, U: 1, L: 1, Q: 1 };
   for (const it of layout) {
     const px = it.x * ppc, py = (hCm - it.y - it.h) * ppc, pw = it.w * ppc, ph = it.h * ppc;
@@ -141,8 +141,11 @@ export function chipTexture(lines, { bg = '#141414', fg = 'rgba(210,210,200,0.75
     g.fillRect(r() * c.width, r() * c.height, 1.5, 1.5);
   }
   g.fillStyle = fg; g.textAlign = 'center';
-  const fs = Math.round(c.height / (lines.length + 3));
+  let fs = Math.round(c.height / (lines.length + 3));
   g.font = `${laser ? '' : 'bold '}${fs}px monospace`;
+  // reduz a fonte até a linha mais larga caber no chip
+  const widest = Math.max(...lines.map(l => g.measureText(l).width));
+  if (widest > c.width * 0.86) { fs = Math.floor(fs * c.width * 0.86 / widest); g.font = `${laser ? '' : 'bold '}${fs}px monospace`; }
   lines.forEach((l, i) => g.fillText(l, c.width / 2, c.height / 2 + (i - (lines.length - 1) / 2) * fs * 1.25 + fs / 3));
   if (dot) { g.beginPath(); g.arc(c.width * 0.12, c.height * 0.12, c.width * 0.035, 0, 7); g.fill(); }
   return toTex(c);
@@ -166,14 +169,18 @@ export function brushedBump() {
 }
 
 // ---------- grade de ventilação do bracket (alphaMap) ----------
-export function ventAlpha(cols = 9, rows = 14) {
+export function ventAlpha(cols = 9, rows = 14, openings = []) {
+  // openings: retângulos normalizados [u0, u1, v0, v1] que ficam vazados (conectores)
   const [c, g] = canvas(256, 512);
   g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 512);
   g.fillStyle = '#000';
+  const inOpen = (x, y) => openings.some(([u0, u1, v0, v1]) => x > u0 * 256 - 14 && x < u1 * 256 + 14 && y > (1 - v1) * 512 - 14 && y < (1 - v0) * 512 + 14);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const x = 30 + i * (196 / (cols - 1)), y = 40 + j * (432 / (rows - 1));
-    g.beginPath(); g.arc(x + (j % 2) * 10, y, 7, 0, 7); g.fill();
+    const x = 30 + i * (196 / (cols - 1)) + (j % 2) * 10, y = 40 + j * (432 / (rows - 1));
+    if (inOpen(x, y)) continue;
+    g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
   }
+  for (const [u0, u1, v0, v1] of openings) g.fillRect(u0 * 256, (1 - v1) * 512, (u1 - u0) * 256, (v1 - v0) * 512);
   return toTex(c, { srgb: false });
 }
 

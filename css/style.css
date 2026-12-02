@@ -267,3 +267,26 @@ table.data th.num { text-align: right; }
 .brand-logos img { display: block; width: auto; }
 .brand-logos img.invert { filter: invert(1); }
 .brand-logos .sep { width: 1px; height: 24px; background: var(--line-2); }
+
+/* ---------- apresentação / tour guiado ---------- */
+.present-btns { position: absolute; left: 12px; top: 34px; display: flex; gap: 6px; z-index: 3; }
+.viewer-box.touring .present-btns, .viewer-box.touring .toolbar, .viewer-box.touring .viewer-hint, .viewer-box.touring .viewer-title { display: none; }
+.tour { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(680px, calc(100% - 24px)); z-index: 4;
+  background: rgba(10, 14, 12, .88); backdrop-filter: blur(10px); border: 1px solid var(--line-2); border-left: 3px solid var(--accent);
+  border-radius: 12px; padding: 16px 18px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+.tour-head { display: flex; justify-content: space-between; font: 500 .74rem var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.tour-cat { color: var(--accent); }
+.tour h3 { margin: 6px 0 6px; font-size: 1.3rem; }
+.tour p { margin: 0 0 8px; color: var(--text); font-size: .98rem; }
+.tour .tour-ox { color: #9fdcff; font-size: .9rem; }
+.tour .tour-ox:empty { display: none; }
+.tour-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.tour-nav #tour-exit { margin-left: auto; }
+.tour-bar { height: 3px; background: var(--line); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+.tour-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+.viewer-box:fullscreen { height: 100vh !important; max-height: none; border-radius: 0; border: 0; }
+.viewer-box:fullscreen .tour { width: min(820px, calc(100% - 48px)); bottom: 32px; padding: 22px 26px 16px; }
+.viewer-box:fullscreen .tour h3 { font-size: 1.8rem; }
+.viewer-box:fullscreen .tour p { font-size: 1.15rem; }
+.viewer-box:fullscreen .tour .tour-ox { font-size: 1.02rem; }
+@media (max-width: 700px) { .present-btns { top: 30px; } .tour { bottom: 8px; padding: 12px 14px 10px; } .tour h3 { font-size: 1.1rem; } .tour p { font-size: .9rem; } }

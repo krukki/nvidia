@@ -10,7 +10,7 @@ Site educacional sobre as placas de vídeo **GeForce**: um catálogo de todas as
 |---|---|
 | `index.html` | Início, linha do tempo das 13 arquiteturas |
 | `catalogo.html` | 191 placas com busca, filtros e ordenação |
-| `placa.html` | 22 modelos 3D: clique nas peças, vista explodida, camadas, modo didático |
+| `placa.html` | 22 modelos 3D: clique nas peças, vista explodida, camadas, modo didático e **modo apresentação** (tour guiado em tela cheia; setas ← → para navegar, Esc para sair). A RTX 3060 é o modelo de alto detalhe |
 | `quimica.html` | Oxirredução, corrosão, passivação, semicondutores, fabricação, calor |
 | `simulador.html` | Umidade, temperatura, enxofre, maresia e tempo → a placa envelhece em 3D |
 | `tabela.html` | Tabela periódica com os elementos usados numa GPU |

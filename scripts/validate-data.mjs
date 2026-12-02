@@ -37,7 +37,7 @@ for (const id of ['pascal', 'turing', 'ampere', 'ada', 'blackwell'])
 for (const a of archs) if (!modelIds.has(a.modelo)) err(`arquitetura ${a.id}: modelo padrão desconhecido "${a.modelo}"`);
 
 // modelos
-const COOLERS = ['fansink', 'blower', 'open', 'fe-dual', 'flow', 'flow2'];
+const COOLERS = ['fansink', 'blower', 'open', 'dual', 'fe-dual', 'flow', 'flow2'];
 const POWER = ['molex', '6pin', '8pin', '12pin', '12vhpwr', '12v2x6'];
 const OUTS = ['vga', 'dvi', 'svideo', 'hdmi', 'dp', 'usbc'];
 for (const m of models) {

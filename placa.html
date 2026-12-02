@@ -28,6 +28,23 @@
       <div class="viewer-box" id="viewer">
         <div class="viewer-hint">arraste para girar · role para zoom · clique numa peça</div>
         <div class="viewer-title"><b id="vt-name"></b><span id="vt-ex"></span></div>
+        <div class="present-btns">
+          <button class="btn primary sm" id="tour-start" title="Tour guiado em tela cheia (setas do teclado para avançar)">▶ Apresentar</button>
+          <button class="btn sm" id="fullscreen" title="Tela cheia">⛶</button>
+        </div>
+        <div class="tour" id="tour" hidden role="dialog" aria-label="Tour guiado">
+          <div class="tour-head"><span id="tour-step"></span><span class="tour-cat" id="tour-cat"></span></div>
+          <h3 id="tour-title"></h3>
+          <p id="tour-text"></p>
+          <p class="tour-ox" id="tour-ox"></p>
+          <div class="tour-nav">
+            <button class="btn sm" id="tour-prev">← Anterior</button>
+            <button class="btn sm" id="tour-auto">⏵ Automático</button>
+            <button class="btn primary sm" id="tour-next">Próximo →</button>
+            <button class="btn sm" id="tour-exit" title="Sair (Esc)">✕</button>
+          </div>
+          <div class="tour-bar"><i id="tour-progress"></i></div>
+        </div>
         <div class="toolbar" id="toolbar">
           <button class="tb-head" id="tb-toggle" aria-expanded="true">Controles <span aria-hidden="true">▾</span></button>
           <div class="tb-body">
