@@ -24,7 +24,7 @@ const REAL = {
   nylonWhite:   { color: '#e6e0cf', metalness: 0, roughness: 0.7 },
   pcbEdge:      { color: '#59614a', metalness: 0.05, roughness: 0.6 },
   ferrite:      { color: '#3a3c3f', metalness: 0.25, roughness: 0.6 },
-  ceramic:      { color: '#b49a72', metalness: 0, roughness: 0.6 },
+  ceramic:      { color: '#8c7553', metalness: 0, roughness: 0.6 },
   capPolymer:   { color: '#b2b8be', metalness: 1, roughness: 0.3 },
   capSleeve:    { color: '#ffffff', metalness: 0.1, roughness: 0.45, sleeve: true },
   paste:        { color: '#8f9296', metalness: 0.2, roughness: 0.85 },
@@ -128,7 +128,7 @@ export class MaterialLibrary {
     this.all().forEach(m => {
       const on = compSet && compSet.has(m.userData.comp);
       m.emissive.copy(on ? HL : BLACK);
-      m.emissiveIntensity = on ? 0.35 : 0;
+      m.emissiveIntensity = on ? 0.2 : 0;
     });
   }
 

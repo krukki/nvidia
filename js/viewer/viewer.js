@@ -101,19 +101,54 @@ export class Viewer {
   }
 
   // posições de câmera prontas: 'frente', 'camadas' (lateral, para a vista explodida), 'verso'
-  view(name = 'frente', animate = true) {
+  view(name = 'frente', animate = true, { lift = 0, centered = false } = {}) {
     if (!this.board) return;
     // enquadra a placa no estado atual (inclui a vista explodida)
     const b = new THREE.Box3().setFromObject(this.board.root), ctr = b.getCenter(new THREE.Vector3());
     const size = b.getSize(new THREE.Vector3());
     const narrow = this.camera.aspect < 1;
     const dist = Math.max(size.x, size.y * 1.6, size.z) * (narrow ? 2.4 : name === 'camadas' ? 1.9 : 1.6) + 10;
-    const tgt = ctr.clone(); if (!narrow && this.opts.interactive) tgt.x += size.x * 0.1;
+    const tgt = ctr.clone(); if (!narrow && this.opts.interactive && !centered) tgt.x += size.x * 0.1;
     const dir = { frente: [0.36, 0.3, 0.88], camadas: [0.85, 0.5, 0.6], verso: [-0.25, 0.3, -0.95] }[name] || [0.36, 0.3, 0.88];
     const v = new THREE.Vector3(...dir).normalize().multiplyScalar(dist);
     const pos = tgt.clone().add(v);
-    if (!animate) { this.camera.position.copy(pos); this.controls.target.copy(tgt); this.controls.update(); return; }
-    const p0 = this.camera.position.clone(), t0 = this.controls.target.clone(), start = performance.now(), dur = 700;
+    if (lift) { const off = new THREE.Vector3(0, -dist * lift, 0); tgt.add(off); pos.add(off); }
+    this._flyTo(pos, tgt, animate ? 700 : 0);
+  }
+
+  // aproxima a câmera de uma peça (usado no tour guiado)
+  focus(comp, { dir = [0.35, 0.32, 0.88], scale = 2.4, min = 8, dur = 1100, lift = 0 } = {}) {
+    const g = this.board?.groups.get(comp); if (!g) return;
+    const b = new THREE.Box3();
+    g.children.forEach(c => { if (c.visible) b.expandByObject(c); });
+    if (b.isEmpty()) return;
+    const ctr = b.getCenter(new THREE.Vector3()), size = b.getSize(new THREE.Vector3());
+    const narrow = this.camera.aspect < 1;
+    const dist = Math.max(min, Math.max(size.x, size.y * 1.3) * scale) * (narrow ? 1.6 : 1);
+    const pos = ctr.clone().add(new THREE.Vector3(...dir).normalize().multiplyScalar(dist));
+    // "lift": desloca o enquadramento para a peça ficar acima da legenda do tour
+    if (lift) {
+      const fwd = ctr.clone().sub(pos).normalize();
+      const up = new THREE.Vector3(0, 1, 0).sub(fwd.clone().multiplyScalar(fwd.y)).normalize();
+      const off = up.multiplyScalar(-dist * lift);
+      ctr.add(off); pos.add(off);
+    }
+    this._flyTo(pos, ctr, dur);
+  }
+
+  // esconde um conjunto de peças (além das camadas desligadas)
+  setHidden(set) {
+    this.hiddenComps = set || new Set();
+    if (!this.board) return;
+    this.board.groups.forEach((g, comp) => {
+      const layerOff = [...this.hidden].some(l => (LAYERS[l] || []).includes(comp));
+      g.visible = !layerOff && !this.hiddenComps.has(comp);
+    });
+  }
+
+  _flyTo(pos, tgt, dur = 700) {
+    if (!dur) { this.camera.position.copy(pos); this.controls.target.copy(tgt); this.controls.update(); this._fly = null; return; }
+    const p0 = this.camera.position.clone(), t0 = this.controls.target.clone(), start = performance.now();
     this._fly = now => {
       const k = Math.min(1, (now - start) / dur), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
       this.camera.position.lerpVectors(p0, pos, e); this.controls.target.lerpVectors(t0, tgt, e);

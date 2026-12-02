@@ -78,7 +78,7 @@ function showComponent(id) {
   document.querySelectorAll('#comp-index button').forEach(b => b.classList.toggle('on', b.dataset.id === id));
   if (!id) { showOverview(); return; }
   renderComponent($('#info'), id, comps[id], elBySym, { onClose: () => viewer ? viewer.select(null) : showComponent(null) });
-  if (matchMedia('(max-width: 1020px)').matches) $('#info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!touring && matchMedia('(max-width: 1020px)').matches) $('#info').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function showModel(id, push = false) {
@@ -153,6 +153,109 @@ function applyPin() {
   ban.innerHTML = `<strong>Destacando: ${esc(elBySym[sym].nome)} (${sym})</strong>Peças deste modelo que contêm ${esc(elBySym[sym].nome.toLowerCase())}: ${here.length ? esc(here.join(', ')) : 'nenhuma visível'}. <button class="btn sm" id="unpin" style="margin-left:8px">Limpar destaque</button>`;
   $('#unpin').addEventListener('click', () => { params.delete('destacar'); const u = new URL(location.href); u.searchParams.delete('destacar'); history.replaceState(null, '', u); applyPin(); });
 }
+
+// ---------- apresentação: tour guiado ----------
+const COOLER = ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'coldplate', 'vapor-chamber', 'midplate'];
+const TIM = ['thermal-paste', 'liquid-metal', 'thermal-pad'];
+const BACK = [-0.25, 0.3, -0.92], IO = [-0.92, 0.25, 0.35], BELOW = [0.25, -0.45, 0.86];
+const TOUR = [
+  { intro: true, view: 'frente' },
+  { comp: 'shroud', scale: 1.1 },
+  { comp: 'fan', scale: 1.5 },
+  { comp: 'blower-fan', hide: ['shroud'], scale: 2 },
+  { comp: 'fins', hide: ['shroud', 'fan', 'blower-fan'], scale: 1.1 },
+  { comp: 'heatpipe', hide: ['shroud', 'fan', 'blower-fan', 'fins'], scale: 1.2 },
+  { comp: 'vapor-chamber', hide: ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe'], scale: 2 },
+  { comp: 'coldplate', hide: ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'midplate'], scale: 2.4 },
+  { comp: 'midplate', hide: ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'coldplate'], scale: 1.2 },
+  { comp: 'thermal-pad', hide: COOLER, scale: 1.4 },
+  { comp: 'thermal-paste', hide: COOLER, scale: 3.2 },
+  { comp: 'liquid-metal', hide: COOLER, scale: 3.2 },
+  { comp: 'gpu-die', hide: [...COOLER, ...TIM], scale: 3.2 },
+  { comp: 'gpu-substrate', hide: [...COOLER, ...TIM], scale: 2.4 },
+  { comp: 'bga', hide: [...COOLER, ...TIM, 'vram', 'mlcc'], explode: 0.7, dir: [0.95, 0.28, 0.32], scale: 1.5 },
+  { comp: 'vram', hide: [...COOLER, ...TIM], scale: 1.6 },
+  { comp: 'vrm-mosfet', hide: [...COOLER, ...TIM], scale: 1.6 },
+  { comp: 'choke', hide: [...COOLER, ...TIM], scale: 1.6 },
+  { comp: 'cap-polymer', hide: [...COOLER, ...TIM], scale: 1.3 },
+  { comp: 'cap-electrolytic', hide: [...COOLER, ...TIM], scale: 1.3 },
+  { comp: 'mlcc', hide: [...COOLER, ...TIM], scale: 0.8 },
+  { comp: 'bios', hide: [...COOLER, ...TIM], scale: 6, min: 5 },
+  { comp: 'power-connector', hide: [...COOLER, ...TIM], scale: 2.2 },
+  { comp: 'pcb', hide: [...COOLER, ...TIM], scale: 1.1 },
+  { comp: 'gold-fingers', dir: BELOW, scale: 1.4 },
+  { comp: 'sli', scale: 2 },
+  { comp: 'display-io', dir: IO, scale: 1.6 },
+  { comp: 'bracket', dir: IO, scale: 1.2 },
+  { comp: 'backplate', dir: BACK, scale: 1.1 },
+  { comp: 'x-bracket', dir: BACK, scale: 2 },
+  { outro: true, explode: 0.85, view: 'camadas' },
+];
+const strip = h => h.replace(/<[^>]+>/g, '');
+const firstSentence = t => { const m = strip(t).match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : strip(t); };
+let touring = false, tourSteps = [], tourI = 0, tourTimer = null;
+const tourEl = $('#tour');
+
+window.__tourGo = i => tourGo(i); // usado nos testes automatizados
+function tourGo(i) {
+  tourI = Math.max(0, Math.min(tourSteps.length - 1, i));
+  const st = tourSteps[tourI];
+  const ex = st.explode || 0;
+  viewer.setExplode(ex); $('#explode').value = Math.round(ex * 100); $('#explode-v').textContent = Math.round(ex * 100) + '%';
+  viewer.setHidden(new Set(st.hide || []));
+  let title, text, ox = '', cat = '';
+  if (st.intro) { title = current.nome; text = current.desc; cat = archs.find(a => a.id === current.arq).nome; }
+  else if (st.outro) { title = 'Vista explodida'; text = 'Todas as camadas separadas: do backplate e do PCB, passando pela GPU, pela pasta térmica e pela base de cobre, até as aletas, as ventoinhas e a carenagem.'; cat = 'Resumo'; }
+  else { const c = comps[st.comp]; title = c.nome; text = c.oque; cat = c.cat; ox = '<b>Oxidação:</b> ' + firstSentence(c.oxid.efeito); }
+  if (st.comp) { viewer.selected = st.comp; viewer._refreshHighlight(); showComponent(st.comp); viewer.focus(st.comp, { dir: st.dir, scale: st.scale, min: st.min, lift: box.clientHeight > 500 ? 0.12 : 0.2 }); }
+  else { viewer.selected = null; viewer._refreshHighlight(); showOverview(); viewer.view(st.view || 'frente', true, { lift: 0.13, centered: true }); }
+  $('#tour-step').textContent = `${tourI + 1} / ${tourSteps.length}`;
+  $('#tour-cat').textContent = cat;
+  $('#tour-title').textContent = title;
+  $('#tour-text').innerHTML = text;
+  $('#tour-ox').innerHTML = ox;
+  $('#tour-progress').style.width = ((tourI + 1) / tourSteps.length * 100) + '%';
+  $('#tour-prev').disabled = tourI === 0;
+  $('#tour-next').textContent = tourI === tourSteps.length - 1 ? 'Concluir ✓' : 'Próximo →';
+}
+function tourStart() {
+  if (!viewer) return;
+  const present = new Set(viewer.componentsPresent());
+  tourSteps = TOUR.filter(st => !st.comp || present.has(st.comp));
+  touring = true; autoView = false;
+  box.classList.add('touring'); tourEl.hidden = false;
+  if (box.requestFullscreen && !document.fullscreenElement) box.requestFullscreen().catch(() => {});
+  tourGo(0);
+}
+function tourStop() {
+  touring = false; tourAuto(false);
+  box.classList.remove('touring'); tourEl.hidden = true;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  viewer.setHidden(new Set());
+  viewer.setExplode(0); $('#explode').value = 0; $('#explode-v').textContent = '0%';
+  viewer.select(null); viewer.view('frente');
+}
+function tourAuto(on) {
+  clearInterval(tourTimer); tourTimer = null;
+  if (on) tourTimer = setInterval(() => { if (tourI >= tourSteps.length - 1) tourAuto(false); else tourGo(tourI + 1); }, 9000);
+  $('#tour-auto').textContent = on ? '⏸ Pausar' : '⏵ Automático';
+}
+$('#tour-start').addEventListener('click', tourStart);
+$('#tour-next').addEventListener('click', () => tourI >= tourSteps.length - 1 ? tourStop() : tourGo(tourI + 1));
+$('#tour-prev').addEventListener('click', () => tourGo(tourI - 1));
+$('#tour-exit').addEventListener('click', tourStop);
+$('#tour-auto').addEventListener('click', () => tourAuto(!tourTimer));
+$('#fullscreen').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen(); else box.requestFullscreen?.().catch(() => {});
+});
+document.addEventListener('keydown', e => {
+  if (!touring) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); tourI >= tourSteps.length - 1 ? tourStop() : tourGo(tourI + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); tourGo(tourI - 1); }
+  else if (e.key === 'Escape') tourStop();
+});
+document.addEventListener('fullscreenchange', () => setTimeout(() => viewer?.resize(), 50));
+if (!viewer) $('#tour-start').disabled = true;
 
 // ---------- início ----------
 let start = params.get('modelo');

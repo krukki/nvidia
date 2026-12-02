@@ -14,14 +14,15 @@ const EZ = {
   'display-io': 0, bracket: 0, sli: 0, bga: 0.3, 'gpu-substrate': 0.6, 'gpu-die': 0.6,
   'thermal-paste': 1.05, 'liquid-metal': 1.05, 'thermal-pad': 1.05, coldplate: 1.5,
   'vapor-chamber': 1.5, heatpipe: 1.9, fins: 2.3, shroud: 3.0, fan: 3.4, 'blower-fan': 3.4,
+  midplate: 1.25, 'x-bracket': -0.9,
 };
 
 export const LAYERS = {
-  cooler: ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'coldplate', 'vapor-chamber'],
+  cooler: ['shroud', 'fan', 'blower-fan', 'fins', 'heatpipe', 'coldplate', 'vapor-chamber', 'midplate'],
   tim: ['thermal-paste', 'liquid-metal', 'thermal-pad'],
   backplate: ['backplate'],
   shroud: ['shroud', 'fan', 'blower-fan'],
-  interior: ['shroud', 'fan', 'blower-fan', 'fins'],
+  interior: ['shroud', 'fan', 'blower-fan', 'fins', 'midplate'],
 };
 
 const VRAM_LABEL = {
@@ -101,7 +102,14 @@ export function buildBoard(cfg, lib) {
     const sub = box(D, D, 0.12, M('substrate', 'gpu-substrate'), gx, gy, zSub0 + 0.06);
     add('gpu-substrate', sub);
     const dsz = D * 0.55;
-    const dieMats = [M('silicon', 'gpu-die'), M('silicon', 'gpu-die'), M('silicon', 'gpu-die'), M('silicon', 'gpu-die'), M('silicon', 'gpu-die'), M('silicon', 'gpu-die')];
+    const sil = M('silicon', 'gpu-die');
+    const dieTop = cfg.gpu ? M('silicon', 'gpu-die', 'top', {
+      map: chipTexture([cfg.gpuMark || cfg.gpu, 'TAIWAN', '2104A1'], { bg: '#252a3c', fg: 'rgba(205,215,235,0.32)', dot: false }),
+      color: new THREE.Color('#ffffff'),
+    }) : sil;
+    const dieMats = [sil, sil, sil, sil, dieTop, sil];
+    // resina de preenchimento (underfill) aparecendo na borda do die
+    add('gpu-die', box(dsz + 0.12, dsz * 0.92 + 0.12, 0.03, M('epoxy', 'gpu-die', 'uf', { color: new THREE.Color('#1a1712') }), gx, gy, zDie0 + 0.015));
     add('gpu-die', box(dsz, dsz * (cfg.id.includes('2080ti') ? 1.0 : 0.92), 0.08, dieMats, gx, gy, zDie0 + 0.04));
     // capacitores minúsculos sobre o substrato, ao redor do die
     const sm = [];
@@ -123,6 +131,15 @@ export function buildBoard(cfg, lib) {
   {
     const m = tsop ? 0.6 : 0.45, pitch = Math.max(cw, ch) + 0.25;
     const colOff = D / 2 + m + cw / 2, rowOff = D / 2 + m + cw / 2;
+    if (vr.pattern) {
+      // posições definidas no models.json: [lado, deslocamento em "passos"]
+      for (const [sd, k] of vr.pattern) {
+        ringPlaced.push(sd === 'L' ? { x: gx - colOff, y: gy + k * pitch, w: cw, h: ch }
+          : sd === 'R' ? { x: gx + colOff, y: gy + k * pitch, w: cw, h: ch }
+          : sd === 'T' ? { x: gx + k * pitch, y: gy + rowOff, w: ch, h: cw }
+          : { x: gx + k * pitch, y: gy - rowOff, w: ch, h: cw });
+      }
+    } else {
     const order = [0, 1, -1, 2, -2];
     const cands = [];
     for (const k of order) {
@@ -152,9 +169,10 @@ export function buildBoard(cfg, lib) {
       if (ringPlaced.some(p => overlap(p, c))) continue;
       ringPlaced.push(c);
     }
+    }
   }
   const lbl = VRAM_LABEL[vr.type] || ['DRAM', ''];
-  const vramTex = chipTexture(['MEM', ...lbl, 'XXXX-' + vr.type], { w: 256, h: 220 });
+  const vramTex = chipTexture([lbl[0], lbl[1], 'FBGA-180', '2104 ' + (tsop ? 'TSOP' : 'K4Z')], { w: 256, h: 220, fg: 'rgba(200,200,190,0.55)' });
   const vMats = side => { const s = M('epoxy', 'vram', side); const t = M('epoxy', 'vram', 'top' + side, { map: vramTex }); return [s, s, s, s, side === 'b' ? s : t, side === 'b' ? t : s]; };
   const emptySlot = vr.slots && vr.slots > vr.n ? ringPlaced.length - 1 : -1;
   const chipZc = ZF + 0.07;
@@ -265,9 +283,12 @@ export function buildBoard(cfg, lib) {
     }
     const fetTop = chipTexture(['PWR', 'STAGE', '70A'], { w: 128, h: 128 });
     const fetMats = [M('epoxy', 'vrm-mosfet'), M('epoxy', 'vrm-mosfet'), M('epoxy', 'vrm-mosfet'), M('epoxy', 'vrm-mosfet'), M('epoxy', 'vrm-mosfet', 't', { map: fetTop }), M('epoxy', 'vrm-mosfet')];
+    const chokeTop = M('ferrite', 'choke', 't', { map: chipTexture(['R22'], { w: 128, h: 128, bg: '#3a3c3f', fg: 'rgba(230,230,230,0.7)', dot: false }), color: new THREE.Color('#ffffff') });
+    const fe = M('ferrite', 'choke');
+    const chokeMats = [fe, fe, fe, fe, chokeTop, fe];
     for (const [cx, cy] of phases) {
       add('vrm-mosfet', box(0.5, 0.6, 0.1, fetMats, cx + 0.3, cy, ZF + 0.05));
-      add('choke', box(0.78, 0.78, 0.55, M('ferrite', 'choke'), cx + 1.05, cy, ZF + 0.275));
+      add('choke', box(0.78, 0.78, 0.55, chokeMats, cx + 1.05, cy, ZF + 0.275));
       // terminais de cobre estanhado dos indutores
       add('choke', box(0.2, 0.7, 0.05, M('copper', 'choke'), cx + 0.62, cy, ZF + 0.025));
       if (cool.type !== 'fansink') add('thermal-pad', box(0.55, 0.62, 0.15, M('pad', 'thermal-pad'), cx + 0.3, cy, ZF + 0.1 + 0.075));
@@ -322,7 +343,7 @@ export function buildBoard(cfg, lib) {
       if (phases.some(([cx, cy]) => x > cx - 0.1 && x < cx + 1.6 && Math.abs(y - cy) < 0.5)) continue;
       list.push([x, y, ZF + 0.04, 0, 0, R() > 0.5 ? Math.PI / 2 : 0]);
     }
-    add('mlcc', instanced(new THREE.BoxGeometry(0.22, 0.12, 0.08), M('ceramic', 'mlcc'), list));
+    add('mlcc', instanced(new THREE.BoxGeometry(0.17, 0.09, 0.07), M('ceramic', 'mlcc'), list));
   }
 
   // ---------------- BIOS ----------------
@@ -335,6 +356,46 @@ export function buildBoard(cfg, lib) {
     for (let k = 0; k < 4; k++) legs.push([bx - 0.32, by - 0.19 + k * 0.127, ZF + 0.02], [bx + 0.32, by - 0.19 + k * 0.127, ZF + 0.02]);
     add('bios', instanced(new THREE.BoxGeometry(0.16, 0.05, 0.03), M('solder', 'bios'), legs));
     layout.push({ x: bx - 0.25 - pS, y: by - 0.25 - y0, w: 0.5, h: 0.5, label: 'U5' });
+  }
+
+  // ---------------- detalhes extras do PCB (modelo detalhado) ----------------
+  if (cfg.detail) {
+    const busy = [
+      ...ringPlaced.map(c => [c.x - c.w / 2, c.x + c.w / 2, c.y - c.h / 2, c.y + c.h / 2]),
+      ...phases.map(([cx, cy]) => [cx, cx + 1.5, cy - 0.45, cy + 0.45]),
+      [gx - D / 2 - 0.4, gx + D / 2 + 0.4, gy - D / 2 - 0.4, gy + D / 2 + 0.4],
+      [pS, pS + 1.6, y0, y0 + H], ...powerXs.map(([a, b]) => [a, b, y0 + H - 1.1, y0 + H]),
+    ];
+    const free = (x, y, m = 0.12) => x > pS + 0.3 && x < pE - 0.3 && y > y0 + 0.3 && y < y0 + H - 0.3 && !busy.some(([a, b, c, d]) => x > a - m && x < b + m && y > c - m && y < d + m);
+    const chipAt = (comp, w, h, lines, x, y, legs = 0) => {
+      const tex = chipTexture(lines, { w: 128, h: 128 });
+      const e = M('epoxy', comp, 'x' + lines[0]), t = M('epoxy', comp, 't' + lines[0], { map: tex });
+      add(comp, box(w, h, 0.09, [e, e, e, e, t, e], x, y, ZF + 0.045));
+      if (legs) {
+        const l = [];
+        for (let k = 0; k < legs; k++) { const yy = y - h / 2 + 0.08 + k * (h - 0.16) / Math.max(1, legs - 1); l.push([x - w / 2 - 0.05, yy, ZF + 0.015], [x + w / 2 + 0.05, yy, ZF + 0.015]); }
+        add(comp, instanced(new THREE.BoxGeometry(0.1, 0.04, 0.02), M('solder', comp, 'legs'), l));
+      }
+      busy.push([x - w / 2 - 0.1, x + w / 2 + 0.1, y - h / 2 - 0.1, y + h / 2 + 0.1]);
+    };
+    // controlador PWM do VRM, monitores de corrente e cristal de clock
+    chipAt('vrm-mosfet', 0.6, 0.6, ['PWM', 'CTRL', '8PH'], gx - D / 2 - 1.0, y0 + 1.0);
+    for (const [a] of powerXs) chipAt('power-connector', 0.35, 0.3, ['INA'], a + 1.2, y0 + H - 1.55, 3);
+    add('mlcc', box(0.55, 0.32, 0.13, M('steel', 'mlcc', 'xtal'), gx - D / 2 - 0.65, gy + D / 2 + 0.75, ZF + 0.065));
+    // conector da ventoinha (4 pinos, branco)
+    add('fan', box(0.95, 0.4, 0.5, M('nylonWhite', 'fan', 'hdr'), pS + 2.4, y0 + 0.55, ZF + 0.25));
+    // resistores e capacitores SMD (centenas)
+    const res = [], caps = [];
+    for (let k = 0; k < 1400 && res.length + caps.length < 380; k++) {
+      const x = pS + 0.4 + R() * (pE - pS - 0.8), y = y0 + 0.4 + R() * (H - 0.8);
+      if (!free(x, y)) continue;
+      (R() > 0.45 ? res : caps).push([x, y, ZF + 0.025, 0, 0, R() > 0.5 ? Math.PI / 2 : 0]);
+    }
+    add('mlcc', instanced(new THREE.BoxGeometry(0.12, 0.06, 0.035), M('epoxy', 'mlcc', 'r', { color: new THREE.Color('#121212') }), res));
+    add('mlcc', instanced(new THREE.BoxGeometry(0.12, 0.06, 0.05), M('ceramic', 'mlcc', 'd', { color: new THREE.Color('#7a6446') }), caps));
+    // marcas de alinhamento (fiduciais)
+    for (const [fx, fy] of [[pS + 0.5, y0 + H - 0.5], [pE - 0.5, y0 + 0.5], [pE - 0.5, y0 + H - 0.5]])
+      add('pcb', mesh(new THREE.CircleGeometry(0.1, 16), M('copper', 'pcb', 'fid'), fx, fy, ZF + 0.003));
   }
 
   // ---------------- furos de fixação do cooler (anéis estanhados) ----------------
@@ -413,23 +474,56 @@ export function buildBoard(cfg, lib) {
       usbc: { w: 0.9, h: 0.35, inner: 'nylon' }, svideo: { w: 1.0, h: 1.0, round: true, inner: 'nylon' },
     };
     let y = y0 + 0.5, zRow = ZF + 0.05, rowH = 0;
-    const depth = 1.4;
+    const depth = 1.4, xFront = -0.74; // a face do conector passa um pouco do bracket
+    const openings = []; // recortes no bracket
+    // geometria extrudada ao longo de x a partir de um contorno no plano (y, z)
+    const toX = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
+    const portShape = (type, w, h, k = 1) => {
+      const W = w * k, Hh = h * k, c = Hh * 0.38, sh = new THREE.Shape();
+      if (type === 'dp') { // DisplayPort: um canto chanfrado
+        sh.moveTo(-W / 2 + c, -Hh / 2); sh.lineTo(W / 2, -Hh / 2); sh.lineTo(W / 2, Hh / 2); sh.lineTo(-W / 2, Hh / 2); sh.lineTo(-W / 2, -Hh / 2 + c);
+      } else if (type === 'hdmi') { // HDMI: dois cantos chanfrados
+        sh.moveTo(-W / 2 + c, -Hh / 2); sh.lineTo(W / 2 - c, -Hh / 2); sh.lineTo(W / 2, -Hh / 2 + c); sh.lineTo(W / 2, Hh / 2); sh.lineTo(-W / 2, Hh / 2); sh.lineTo(-W / 2, -Hh / 2 + c);
+      } else if (type === 'usbc') { // USB-C: cantos arredondados
+        const r = Hh / 2; sh.moveTo(-W / 2 + r, -r); sh.lineTo(W / 2 - r, -r); sh.absarc(W / 2 - r, 0, r, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-W / 2 + r, r); sh.absarc(-W / 2 + r, 0, r, Math.PI / 2, Math.PI * 1.5, false);
+      } else { sh.moveTo(-W / 2, -Hh / 2); sh.lineTo(W / 2, -Hh / 2); sh.lineTo(W / 2, Hh / 2); sh.lineTo(-W / 2, Hh / 2); }
+      sh.closePath(); return sh;
+    };
+    const extrudeX = (shape, d) => new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false, curveSegments: 10 }).applyMatrix4(toX);
     for (const o of cfg.outputs) {
       const s = specs[o];
       if (y + s.w > y0 + H - 0.2) { y = y0 + 0.5; zRow += rowH + 0.45; rowH = 0; }
       const cy = y + s.w / 2, cz = zRow + s.h / 2;
       if (s.round) {
-        const c = mesh(new THREE.CylinderGeometry(s.w / 2, s.w / 2, depth, 20), M('nylon', 'display-io'), -0.25 + depth / 2 - 0.3, cy, cz);
+        const c = mesh(new THREE.CylinderGeometry(s.w / 2, s.w / 2, depth, 20), M('nylon', 'display-io'), xFront + depth / 2, cy, cz);
         c.rotation.z = Math.PI / 2; add('display-io', c);
       } else {
-        add('display-io', box(depth, s.w, s.h, M('steel', 'display-io'), -0.25 + depth / 2 - 0.3, cy, cz));
-        add('display-io', box(0.05, s.w * 0.86, s.h * 0.7, M(s.inner, 'display-io'), -0.56, cy, cz));
+        // carcaça metálica oca + "língua" de plástico com os contatos
+        const shell = portShape(o, s.w, s.h);
+        const hole = portShape(o, s.w, s.h, 0.86); shell.holes.push(new THREE.Path(hole.getPoints().reverse()));
+        add('display-io', mesh(extrudeX(shell, depth), M('steel', 'display-io'), xFront, cy, cz));
+        add('display-io', mesh(extrudeX(portShape(o, s.w, s.h, 0.86), 0.05), M('plasticBlack', 'display-io', 'back'), xFront + 0.35, cy, cz));
+        const tongue = o === 'vga' || o === 'dvi' ? portShape('rect', s.w * 0.8, s.h * 0.6) : portShape('rect', s.w * 0.62, o === 'usbc' ? 0.08 : s.h * 0.26);
+        add('display-io', mesh(extrudeX(tongue, depth - 0.2), M(s.inner, 'display-io'), xFront + 0.12, cy, cz));
+        if (o === 'vga' || o === 'dvi') {
+          // furinhos dos pinos
+          const pins = [], n = o === 'dvi' ? 8 : 5;
+          for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++) pins.push([xFront + 0.1, cy - s.w * 0.32 + k * (s.w * 0.64 / (n - 1)), cz - s.h * 0.18 + r * s.h * 0.18]);
+          add('display-io', instanced(new THREE.BoxGeometry(0.02, 0.08, 0.08), M('plasticBlack', 'display-io', 'pin'), pins));
+        }
+        // parafusinhos (VGA/DVI) ou nada
+        if (o === 'vga' || o === 'dvi') for (const sgn of [-1, 1]) {
+          const scr = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 6), M('steel', 'display-io', 'scr'), xFront - 0.05, cy + sgn * (s.w / 2 + 0.3), cz);
+          scr.rotation.z = Math.PI / 2; add('display-io', scr);
+        }
       }
+      openings.push([cy - s.w / 2 - 0.08, cy + s.w / 2 + 0.08, cz - s.h / 2 - 0.08, cz + s.h / 2 + 0.08]);
       y += s.w + 0.3; rowH = Math.max(rowH, s.h);
     }
-    // bracket metálico com furos de ventilação
+    // bracket metálico com furos de ventilação e recortes para os conectores
     const zMin = ZB - 0.45, zMax = Math.max(zTop, 1.6) + 0.15, bw = zMax - zMin;
-    const plateMat = M('steel', 'bracket', 'plate', { alphaMap: ventAlpha(), alphaTest: 0.5, side: THREE.DoubleSide });
+    const norm = openings.map(([ya, yb, za, zb]) => [(zMax - zb) / bw, (zMax - za) / bw, (ya + 1) / 12, (yb + 1) / 12]);
+    const plateMat = M('steel', 'bracket', 'plate', { alphaMap: ventAlpha(9, 14, norm), alphaTest: 0.5, side: THREE.DoubleSide });
     const plate = mesh(new THREE.PlaneGeometry(bw, 12.0), plateMat, -0.62, 5.0, (zMin + zMax) / 2);
     plate.rotation.y = Math.PI / 2; add('bracket', plate);
     add('bracket', box(0.04, 1.4, Math.min(bw, 1.8), M('steel', 'bracket'), -0.62, -1.7, zMin + 0.9));
@@ -465,7 +559,7 @@ export function buildBoard(cfg, lib) {
     _capTex ||= fanCapTexture();
     const capFace = new THREE.MeshBasicMaterial({ map: _capTex });
     const cap = mesh(new THREE.CircleGeometry(r * 0.3, 32), capFace, 0, 0, 0.281); g.add(cap);
-    const n = r > 4.6 ? 11 : r > 3 ? 9 : 7;
+    const n = cool.blades || (r > 4.6 ? 11 : r > 3 ? 9 : 7);
     const bladeGeo = fanBladeGeometry(r * 0.3, r * 0.97, (Math.PI * 2 / n) * 0.95);
     for (let i = 0; i < n; i++) {
       const piv = new THREE.Group(); piv.rotation.z = (i / n) * Math.PI * 2;
@@ -486,6 +580,19 @@ export function buildBoard(cfg, lib) {
     g.userData.spin = back ? -1 : 1;
     fans.push(g);
     add('fan', g, back ? -2.4 : undefined);
+    if (cfg.detail && !back) {
+      // estator: base do motor e 3 hastes presas à carenagem (não giram)
+      const st = new THREE.Group();
+      const dk = M('plasticBlack', 'fan', 'stator');
+      st.add(cylZ(r * 0.34, 0.12, dk, 0, 0, -0.32, 32));
+      for (let i = 0; i < 3; i++) {
+        const piv = new THREE.Group(); piv.rotation.z = Math.PI / 2 + i * Math.PI * 2 / 3 + 0.3;
+        piv.add(box(r * 0.7, 0.22, 0.1, dk, r * 0.34 + r * 0.33, 0, -0.32)); st.add(piv);
+      }
+      // cabo da ventoinha
+      st.add(box(r * 0.65, 0.12, 0.06, M('plasticBlack', 'fan', 'cable'), -r * 0.66, -0.3, -0.36));
+      st.position.set(x, y, z); add('fan', st);
+    }
     return g;
   };
 
@@ -596,6 +703,116 @@ export function buildBoard(cfg, lib) {
       }
       break;
     }
+    case 'dual': {
+      // ===== cooler detalhado de parceiro (RTX 3060) =====
+      const Lc = cool.len, zF0 = 1.15, zF1 = zTop - 1.05;
+      const yTopF = y0 + H + 0.5;
+      // base de cobre usinada, onde os heatpipes passam achatados (contato direto)
+      add('coldplate', box(D + 0.9, D + 0.7, 0.4, M('copper', 'coldplate'), gx, gy, zTim1 + 0.2));
+      // suportes da base presos pelos parafusos do X-bracket
+      add('coldplate', box(D + 3.0, 0.7, 0.12, M('steel', 'coldplate', 'bar', { color: new THREE.Color('#2b2e33') }), gx, gy + D / 2 + 0.1, zTim1 + 0.46));
+      add('coldplate', box(D + 3.0, 0.7, 0.12, M('steel', 'coldplate', 'bar', { color: new THREE.Color('#2b2e33') }), gx, gy - D / 2 - 0.1, zTim1 + 0.46));
+
+      // placa de contato (midplate) com recortes para a GPU e para os indutores
+      {
+        const ox0 = pS + 1.6, ox1 = pE - 0.5, oy0 = y0 + 1.35, oy1 = y0 + H - 1.35;
+        const sh = new THREE.Shape();
+        sh.moveTo(ox0, oy0); sh.lineTo(ox1, oy0); sh.lineTo(ox1, oy1); sh.lineTo(ox0, oy1); sh.closePath();
+        const hw = D / 2 + 0.55;
+        const rect = (a, b, c, d) => { const h = new THREE.Path(); h.moveTo(a, c); h.lineTo(a, d); h.lineTo(b, d); h.lineTo(b, c); h.closePath(); sh.holes.push(h); };
+        rect(gx - hw, gx + hw, gy - hw, gy + hw);
+        const cols = [...new Set(phases.map(p => p[0].toFixed(3)))].map(Number);
+        for (const cx of cols) {
+          const ys = phases.filter(p => Math.abs(p[0] - cx) < 1e-3).map(p => p[1]);
+          const ya = Math.max(Math.min(...ys) - 0.48, oy0 + 0.12), yb = Math.min(Math.max(...ys) + 0.48, oy1 - 0.12);
+          if (cx + 1.5 < ox1 - 0.1 && cx + 0.6 > ox0 + 0.1) rect(cx + 0.6, cx + 1.5, ya, yb);
+        }
+        const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false });
+        add('midplate', mesh(geo, M('aluminumDark', 'midplate', '', { color: new THREE.Color('#15171a') }), 0, 0, 0.36));
+        // parafusos da midplate
+        for (const [sx, sy] of [[ox0 + 0.4, oy0 + 0.4], [ox0 + 0.4, oy1 - 0.4], [ox1 - 0.4, oy0 + 0.4], [ox1 - 0.4, oy1 - 0.4]])
+          add('midplate', cylZ(0.16, 0.08, M('steel', 'midplate', 'scr'), sx, sy, 0.52, 12));
+      }
+
+      // pilha de aletas: sobre o PCB e, depois do fim do PCB, de ponta a ponta (flow-through)
+      finBlock(0.9, pE - 0.15, y0 + 0.4, yTopF, zF0, zF1, 0.13, 'x');
+      finBlock(pE + 0.15, Lc - 0.4, y0 + 0.4, yTopF, ZB - 0.3, zF1, 0.13, 'x');
+      for (const ex of [0.86, pE - 0.11, pE + 0.11, Lc - 0.36])
+        add('fins', box(0.06, yTopF - y0 - 0.4, (ex > pE ? zF1 - ZB + 0.3 : zF1 - zF0), M('aluminum', 'fins', 'cap'), ex, (y0 + 0.4 + yTopF) / 2, ex > pE ? (zF1 + ZB - 0.3) / 2 : (zF0 + zF1) / 2));
+
+      // heatpipes em "U": passam pela base e sobem para os dois lados da pilha de aletas
+      {
+        const n = cool.heatpipes || 4, zB = zTim1 + 0.3;
+        for (let i = 0; i < n; i++) {
+          const yA = gy + (i - (n - 1) / 2) * 0.74;
+          const yLeg = y0 + 1.7 + i * (H - 2.6) / (n - 1);
+          const zHi = (i % 2 ? 0.62 : 0.38) * (zF1 - zF0) + zF0;
+          const xL = 1.4 + i * 0.55, xR = Lc - 0.9 - i * 0.5;
+          const pts = [
+            [xL, yLeg, zHi], [gx - D / 2 - 2.4, yLeg, zHi], [gx - D / 2 - 0.9, (yLeg + yA) / 2, zB + 0.25],
+            [gx - D / 2 + 0.2, yA, zB], [gx + D / 2 - 0.2, yA, zB], [gx + D / 2 + 0.9, (yLeg + yA) / 2, zB + 0.25],
+            [gx + D / 2 + 2.4, yLeg, zHi], [xR, yLeg, zHi],
+          ].map(p => new THREE.Vector3(...p));
+          const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5);
+          add('heatpipe', mesh(new THREE.TubeGeometry(curve, 160, 0.3, 14), M('copper', 'heatpipe')));
+          // pontas seladas (onde o tubo foi fechado depois de receber a água)
+          for (const e of [pts[0], pts[pts.length - 1]]) {
+            add('heatpipe', mesh(new THREE.SphereGeometry(0.3, 14, 10), M('copper', 'heatpipe'), e.x, e.y, e.z));
+            const tip = mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.35, 8), M('copper', 'heatpipe'), e.x + (e.x < gx ? -0.38 : 0.38), e.y, e.z);
+            tip.rotation.z = Math.PI / 2; add('heatpipe', tip);
+          }
+        }
+      }
+
+      // ventoinhas
+      const holes = [];
+      const fxA = fanR + 0.6, fxB = Lc - fanR - 0.6, fy = y0 + H / 2 + 0.45;
+      for (const fx of [fxA, fxB]) { axialFan(fx, fy, fanZ, fanR - 0.15); holes.push([fx, fy, fanR]); }
+
+      // carenagem com cantos chanfrados, frisos metálicos e parafusos
+      {
+        const xa = 0.1, xb = Lc, ya = y0 - 0.1, yb = y0 + H + 0.95, c = 1.0;
+        const outline = (k) => {
+          const sh = new THREE.Shape();
+          sh.moveTo(xa + k, ya + k); sh.lineTo(xb - c - k * 0.4, ya + k); sh.lineTo(xb - k, ya + c + k * 0.4);
+          sh.lineTo(xb - k, yb - c - k * 0.4); sh.lineTo(xb - c - k * 0.4, yb - k); sh.lineTo(xa + k, yb - k); sh.closePath();
+          return sh;
+        };
+        const zLow = ZB - 0.4, hz = zTop - 0.3 - zLow;
+        const body = M('plasticGrey', 'shroud', 'body', { color: new THREE.Color('#2a2d31') });
+        // paredes que acompanham o contorno
+        const wall = outline(0); wall.holes.push(new THREE.Path(outline(0.14).getPoints().reverse()));
+        add('shroud', mesh(new THREE.ExtrudeGeometry(wall, { depth: hz, bevelEnabled: false }), body, 0, 0, zLow));
+        // tampa frontal com furos das ventoinhas e borda arredondada
+        const front = outline(0);
+        for (const [hx, hy, hr] of holes) { const p = new THREE.Path(); p.absarc(hx, hy, hr, 0, Math.PI * 2, true); front.holes.push(p); }
+        add('shroud', mesh(new THREE.ExtrudeGeometry(front, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 48 }), M('plasticBlack', 'shroud', 'front', { color: new THREE.Color('#1b1d20') }), 0, 0, zTop - 0.36));
+        const acc = M('shroudSilver', 'shroud', 'acc');
+        const poly = (pts, z = zTop - 0.02, d = 0.07) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => i ? sh.lineTo(x, y) : sh.moveTo(x, y)); sh.closePath(); add('shroud', mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 }), acc, 0, 0, z)); };
+        // ponte central entre as ventoinhas (hexágono)
+        const xm = (fxA + fxB) / 2, gap = (fxB - fxA) / 2 - fanR - 0.25;
+        poly([[xm - gap * 0.55, ya + 0.6], [xm + gap * 0.55, ya + 0.6], [xm + gap, fy], [xm + gap * 0.55, yb - 0.6], [xm - gap * 0.55, yb - 0.6], [xm - gap, fy]]);
+        // frisos inferior e superior com pontas em ângulo
+        poly([[1.2, ya + 0.2], [xb - 2.4, ya + 0.2], [xb - 2.0, ya + 0.5], [1.6, ya + 0.5]]);
+        poly([[1.6, yb - 0.5], [xb - 2.0, yb - 0.5], [xb - 2.4, yb - 0.2], [1.2, yb - 0.2]]);
+        // anéis das ventoinhas
+        for (const [hx, hy, hr] of holes) add('shroud', mesh(new THREE.TorusGeometry(hr + 0.02, 0.08, 10, 72), acc, hx, hy, zTop - 0.1));
+        // parafusos
+        for (const [sx, sy, sz] of [[0.6, ya + 0.75, 0], [0.6, yb - 0.75, 0], [xm, ya + 1.25, 0.14], [xm, yb - 1.25, 0.14], [xb - 1.1, ya + 1.5, 0], [xb - 1.1, yb - 1.5, 0]]) {
+          add('shroud', cylZ(0.17, 0.08, M('steel', 'shroud', 'scr', { color: new THREE.Color('#3a3e44') }), sx, sy, zTop - 0.04 + sz, 6));
+        }
+        // letreiro GEFORCE RTX 3060 na borda superior
+        const suffix = cfg.nome.replace(/\s*\(.*\)/, '').trim().toUpperCase();
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.25), new THREE.MeshBasicMaterial({ map: geforceLabel(suffix), transparent: true, depthWrite: false }));
+        lab.position.set(xa + (xb - xa) * 0.5, yb + 0.003, zLow + hz * 0.5); lab.rotation.x = -Math.PI / 2;
+        add('shroud', lab);
+        // grade de ventilação na ponta
+        const vents = [];
+        for (let k = 0; k < 7; k++) vents.push([xb + 0.003, ya + c + 0.9 + k * ((yb - ya - 2 * c - 1.8) / 6), zLow + hz * 0.5]);
+        add('shroud', instanced(new THREE.BoxGeometry(0.01, 0.25, hz * 0.7), M('plasticBlack', 'shroud', 'vent'), vents));
+      }
+      break;
+    }
     case 'open': {
       const n = cool.fans;
       const hasPipes = cool.heatpipes > 0;
@@ -652,7 +869,7 @@ export function buildBoard(cfg, lib) {
   }
 
   // ---------------- backplate ----------------
-  if (cfg.backplate) {
+  if (cfg.backplate && !cfg.detail) {
     const x1 = ['flow', 'flow2'].includes(cool.type) && !cool.rearSame && cool.type !== 'flow2' ? pE + 0.05 : Math.max(pE, ['fe-dual', 'blower', 'flow', 'flow2'].includes(cool.type) ? cool.len : pE);
     const x0 = 0.15;
     const z = vr.back ? ZB - 0.3 : ZB - 0.2;
@@ -662,6 +879,70 @@ export function buildBoard(cfg, lib) {
     const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 188 / 1024), new THREE.MeshBasicMaterial({ map: nvidiaLogo(), transparent: true, depthWrite: false }));
     logo.position.set((x0 + x1) / 2, y0 + H * 0.5, z - 0.052); logo.rotation.y = Math.PI;
     add('backplate', logo);
+  }
+
+  // ---------------- versão detalhada: backplate com janela, X-bracket e verso do PCB ----------------
+  if (cfg.detail) {
+    const Lc = cool.len, bz = ZB - 0.36;
+    const win = D / 2 + 1.35;
+    {
+      const sh = new THREE.Shape();
+      const xa = 0.25, xb = Lc - 0.3, ya = y0 + 0.05, yb = y0 + H + 0.75;
+      sh.moveTo(xa, ya); sh.lineTo(xb - 0.9, ya); sh.lineTo(xb, ya + 0.9); sh.lineTo(xb, yb - 0.9); sh.lineTo(xb - 0.9, yb); sh.lineTo(xa, yb); sh.closePath();
+      const rect = (a, b, c, d) => { const h = new THREE.Path(); h.moveTo(a, c); h.lineTo(a, d); h.lineTo(b, d); h.lineTo(b, c); h.closePath(); sh.holes.push(h); };
+      rect(gx - win, gx + win, gy - win, gy + win);                       // janela da GPU
+      for (let x = pE + 0.6; x < xb - 1.2; x += 0.75) rect(x, x + 0.38, y0 + 1.4, yb - 1.1); // fendas do flow-through
+      for (let k = 0; k < 5; k++) rect(pE - 3.2 + k * 0.55, pE - 2.95 + k * 0.55, y0 + 2.2, y0 + 4.2); // ventilação do VRM
+      const bp = mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 }), M('aluminumDark', 'backplate'), 0, 0, bz - 0.05);
+      add('backplate', bp);
+      // logo NVIDIA e letreiro no backplate
+      const lx0 = gx + win + 0.6, lx1 = pE - 3.6, lw = Math.min(5.5, lx1 - lx0);
+      if (lw > 2) {
+        const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 188 / 1024), new THREE.MeshBasicMaterial({ map: nvidiaLogo(), transparent: true, depthWrite: false }));
+        logo.position.set((lx0 + lx1) / 2, y0 + H * 0.62, bz - 0.08); logo.rotation.y = Math.PI; add('backplate', logo);
+      }
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.0), new THREE.MeshBasicMaterial({ map: geforceLabel(cfg.nome.replace(/\s*\(.*\)/, '').trim().toUpperCase()), transparent: true, depthWrite: false }));
+      gl.position.set(gx + 1.5, y0 + 1.1, bz - 0.08); gl.rotation.y = Math.PI; add('backplate', gl);
+      for (const [sx, sy] of [[0.8, y0 + 0.6], [0.8, yb - 0.6], [pE - 0.6, y0 + 0.6], [pE - 0.6, yb - 0.9], [xb - 0.6, y0 + 1.6]])
+        add('backplate', cylZ(0.17, 0.08, M('steel', 'backplate', 'scr', { color: new THREE.Color('#3a3e44') }), sx, sy, bz - 0.1, 6));
+    }
+    // capacitores cerâmicos (MLCC) no verso, bem atrás da GPU
+    {
+      const list = [], n = 12, pitch = (D * 0.78) / (n - 1);
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+        const x = gx - D * 0.39 + i * pitch, y = gy - D * 0.39 + j * pitch;
+        if (Math.abs(i - (n - 1) / 2) < 1.6 && Math.abs(j - (n - 1) / 2) < 1.6) continue;
+        list.push([x, y, ZB - 0.035, 0, 0, (i + j) % 2 ? Math.PI / 2 : 0]);
+      }
+      add('mlcc', instanced(new THREE.BoxGeometry(0.2, 0.1, 0.07), M('ceramic', 'mlcc'), list), 0);
+      const res = [];
+      for (let k = 0; k < 160; k++) {
+        const x = gx + (R() - 0.5) * win * 2, y = gy + (R() - 0.5) * win * 2;
+        if (Math.abs(x - gx) < D * 0.45 && Math.abs(y - gy) < D * 0.45) continue;
+        res.push([x, y, ZB - 0.02, 0, 0, R() > 0.5 ? Math.PI / 2 : 0]);
+      }
+      add('mlcc', instanced(new THREE.BoxGeometry(0.16, 0.08, 0.04), M('epoxy', 'mlcc', 'res', { color: new THREE.Color('#151515') }), res), 0);
+    }
+    // X-bracket com 4 parafusos e molas
+    {
+      const a = (D / 2 + 1.25) * 0.92, xbM = M('steel', 'x-bracket', '', { color: new THREE.Color('#25282c') });
+      const zc = ZB - 0.14;
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const arm = box(a * Math.SQRT2 - 0.45, 0.6, 0.1, xbM, gx + sx * a / 2, gy + sy * a / 2, zc);
+        arm.rotation.z = Math.atan2(sy, sx); add('x-bracket', arm);
+        const px = gx + sx * a, py = gy + sy * a;
+        add('x-bracket', cylZ(0.42, 0.1, xbM, px, py, zc, 20));
+        // mola
+        for (let k = 0; k < 4; k++) add('x-bracket', mesh(new THREE.TorusGeometry(0.24, 0.04, 6, 18), M('steel', 'x-bracket', 'spring'), px, py, zc - 0.12 - k * 0.09));
+        // cabeça do parafuso
+        add('x-bracket', cylZ(0.3, 0.14, M('steel', 'x-bracket', 'scr'), px, py, zc - 0.5, 16));
+        add('x-bracket', box(0.36, 0.06, 0.02, M('plasticBlack', 'x-bracket', 'slot'), px, py, zc - 0.575));
+      }
+      // centro vazado (quadro) para mostrar os capacitores atrás da GPU
+      const fr = D * 0.24;
+      for (const [w, h, ox, oy] of [[fr * 2 + 0.5, 0.25, 0, fr], [fr * 2 + 0.5, 0.25, 0, -fr], [0.25, fr * 2, fr, 0], [0.25, fr * 2, -fr, 0]])
+        add('x-bracket', box(w, h, 0.1, xbM, gx + ox, gy + oy, zc));
+    }
   }
 
   // ---------------- âncoras para rótulos ----------------
