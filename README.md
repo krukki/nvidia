@@ -64,4 +64,5 @@ Sem etapa de build: HTML, CSS e JavaScript puros (módulos ES).
 ## Licenças
 
 - three.js: MIT (`vendor/three/LICENSE`).
-- Texturas: todas geradas por código, sem fotos nem logotipos de terceiros.
+- Texturas: geradas por código.
+- Logotipos NVIDIA e GeForce (`assets/logos/`, do Wikimedia Commons): marcas da NVIDIA Corporation, usadas apenas porque este é um trabalho escolar. Remova a pasta se o site for usado fora desse contexto.

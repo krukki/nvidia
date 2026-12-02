@@ -27,7 +27,7 @@ jobs:
       - name: Montar pasta do site
         run: |
           mkdir _site
-          cp -r index.html catalogo.html placa.html quimica.html simulador.html tabela.html sobre.html 404.html favicon.svg .nojekyll css js data vendor _site/
+          cp -r index.html catalogo.html placa.html quimica.html simulador.html tabela.html sobre.html 404.html favicon.svg .nojekyll assets css js data vendor _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -27,7 +27,7 @@ export function renderChrome() {
   if (footer) {
     footer.innerHTML = `<div class="wrap">
       <div><p><b>GPU por Dentro</b>: projeto educacional sobre hardware, química e oxidação.</p>
-      <p>Sem afiliação com a NVIDIA. GeForce, RTX e GTX são marcas da NVIDIA Corporation, citadas apenas para identificar os produtos.</p></div>
+      <p>Trabalho escolar sem afiliação com a NVIDIA. NVIDIA, GeForce, RTX e GTX e seus logotipos são marcas da NVIDIA Corporation, usados aqui apenas com fins educacionais.</p></div>
       <div><p><a href="sobre.html">Fontes e limitações</a></p><p>Modelos 3D gerados por código com <a href="https://threejs.org" rel="noopener">three.js</a> (MIT).</p></div>
     </div>`;
   }

@@ -199,3 +199,61 @@ export function shroudLabel(text) {
   g.fillText(text, c.width / 2, c.height / 2);
   return toTex(c);
 }
+
+// ---------- logotipos (NVIDIA / GeForce) ----------
+// Os arquivos ficam em assets/logos. A textura é criada na hora e desenhada
+// quando a imagem termina de carregar.
+const imgCache = {};
+function loadImg(src) {
+  imgCache[src] ||= new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  return imgCache[src];
+}
+function tinted(img, color, w, h) {
+  const [c, g] = canvas(w, h);
+  g.drawImage(img, 0, 0, w, h);
+  g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, w, h);
+  return c;
+}
+function asyncTex(w, h, draw) {
+  const [c, g] = canvas(w, h);
+  const t = toTex(c);
+  draw(g, c).then(() => { t.needsUpdate = true; }).catch(() => {});
+  return t;
+}
+export const LOGO = {
+  nvidiaWhite: 'assets/logos/nvidia-logo-white.svg',
+  eye: 'assets/logos/nvidia-eye.svg',
+  geforce: 'assets/logos/geforce-wordmark.png',
+};
+
+// letreiro da borda superior: "GEFORCE" + nome do modelo (ex.: RTX 4090)
+export function geforceLabel(suffix, color = '#e8ece8') {
+  const W = 1024, H = 128;
+  return asyncTex(W, H, async g => {
+    const img = await loadImg(LOGO.geforce);
+    // faixa escura de fundo (como o letreiro iluminado das placas reais)
+    g.fillStyle = '#0c0e0f'; g.fillRect(0, 0, W, H);
+    g.font = `600 78px "Rajdhani", "IBM Plex Sans", Arial, sans-serif`;
+    const wmH = 70, wmW = wmH * img.width / img.height;
+    const sw = suffix ? g.measureText(suffix).width + 28 : 0;
+    const x0 = (W - wmW - sw) / 2;
+    g.drawImage(tinted(img, color, Math.round(wmW), wmH), x0, (H - wmH) / 2);
+    if (suffix) { g.fillStyle = color; g.textBaseline = 'middle'; g.fillText(suffix, x0 + wmW + 28, H / 2 + 4); }
+  });
+}
+
+// logo completo da NVIDIA (olho verde + nome em branco)
+export function nvidiaLogo() {
+  return asyncTex(1024, 188, async g => { const img = await loadImg(LOGO.nvidiaWhite); g.drawImage(img, 0, 0, 1024, 188); });
+}
+
+// tampa central da ventoinha com o olho da NVIDIA
+export function fanCapTexture() {
+  const S = 256;
+  return asyncTex(S, S, async g => {
+    g.fillStyle = '#121314'; g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, 7); g.fill();
+    const img = await loadImg(LOGO.eye);
+    const w = S * 0.5, h = w * img.height / img.width;
+    g.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+  });
+}

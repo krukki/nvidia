@@ -263,3 +263,7 @@ table.data th.num { text-align: right; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cam-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cam-btns .btn.sm { padding: 5px 9px; font-size: .8rem; }
+.brand-logos { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.brand-logos img { display: block; width: auto; }
+.brand-logos img.invert { filter: invert(1); }
+.brand-logos .sep { width: 1px; height: 24px; background: var(--line-2); }
